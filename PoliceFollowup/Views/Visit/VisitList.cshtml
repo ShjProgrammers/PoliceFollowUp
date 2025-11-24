@@ -60,7 +60,6 @@
                 z-index: 1;
             }
 
-
             .page-header img {
                 position: relative;
                 z-index: 1;
@@ -150,12 +149,15 @@
         <table id="TableId" class="display border-0 nowrap" style="width:100%;font-size:smaller">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ReportID)</th>
-                    <th>@Html.DisplayNameFor(model => model.FileNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.VisitPlace)</th>
-                    <th>@Html.DisplayNameFor(model => model.VisitDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedBy)</th>
+                    <th>رقم التقرير</th>
+                    <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
+                    <th>مكان الزيارة</th>
+                    <th>الجهة المنفذة</th>
+                    <th>تاريخ الزيارة</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>أنشئ بواسطة</th>
                     <th>التفاصيل</th>
                 </tr>
             </thead>
@@ -187,6 +189,28 @@
     <script src="~/Scripts/mainScripts/InfoSourceDT.js"></script>
     <script type="text/javascript">
         $(document).ready(function () {
+            // Helper function to format date
+            function formatDateColumn(data, type) {
+                if (type === 'display' || type === 'filter') {
+                    if (!data) return '';
+                    var match = data.match(/\/Date\((\d+)\)\//);
+                    if (match) {
+                        var date = new Date(parseInt(match[1], 10));
+                        return date.getFullYear() + '-' +
+                            String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                            String(date.getDate()).padStart(2, '0');
+                    }
+                    var d2 = new Date(data);
+                    if (!isNaN(d2.getTime())) {
+                        return d2.getFullYear() + '-' +
+                            String(d2.getMonth() + 1).padStart(2, '0') + '-' +
+                            String(d2.getDate()).padStart(2, '0');
+                    }
+                    return '';
+                }
+                return data;
+            }
+
             var oTable;
             $.ajax({
                 url: "@Url.Action("GetListOfVisitJson", "Visit")",
@@ -199,66 +223,62 @@
                         columns: [
                             {
                                 data: "ReportID",
-                                width: "7%",
+                                width: "6%",
                                 className: "text-center"
                             },
                             {
                                 data: "FileNo",
+                                width: "7%",
+                                className: "text-center"
+                            },
+                            {
+                                data: "Name",
+                                width: "11%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "UnifiedNo",
+                                width: "9%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "VisitPlace",
                                 width: "15%",
                                 className: "text-center"
                             },
                             {
-                                data: "VisitPlace",
-                                width: "25%",
+                                data: "ImplementingAuthority",
+                                width: "13%",
                                 className: "text-center"
                             },
                             {
                                 data: "VisitDate",
-                                width: "12%",
+                                width: "9%",
                                 className: "text-center",
-                                render: function (data, type, row) {
-                                    if (type === 'display' || type === 'filter') {
-                                        var match = data.match(/\/Date\((\d+)\)\//);
-                                        if (match) {
-                                            var date = new Date(parseInt(match[1], 10));
-                                            var formattedDate = date.getFullYear() + '-' +
-                                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
-                                                String(date.getDate()).padStart(2, '0');
-                                            return formattedDate;
-                                        }
-                                        return "تاريخ غير صحيح";
-                                    }
-                                    return data;
-                                }
+                                render: formatDateColumn
                             },
                             {
                                 data: "CreatedDate",
-                                width: "12%",
+                                width: "9%",
                                 className: "text-center",
-                                render: function (data, type, row) {
-                                    if (type === 'display' || type === 'filter') {
-                                        var match = data.match(/\/Date\((\d+)\)\//);
-                                        if (match) {
-                                            var date = new Date(parseInt(match[1], 10));
-                                            var formattedDate = date.getFullYear() + '-' +
-                                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
-                                                String(date.getDate()).padStart(2, '0');
-                                            return formattedDate;
-                                        }
-                                        return "تاريخ غير صحيح";
-                                    }
-                                    return data;
-                                }
+                                render: formatDateColumn
                             },
                             {
                                 data: "CreatedBy",
-                                width: "15%",
+                                width: "11%",
                                 className: "text-center"
                             },
                             {
                                 data: null,
-                                width: "7%",
+                                width: "6%",
                                 className: "text-center",
+                                orderable: false,
                                 render: function (data, type, row) {
                                     return '<a href="/Visit/VisitDetails/' + row.ReportID + '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" style="text-decoration:none">' +
                                            '<img src="/Content/images/View.png" width="26" style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" onmouseout="this.style.transform=\'scale(1)\'" /> ' +
@@ -285,17 +305,26 @@
                             {
                                 extend: 'copy',
                                 text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
+                                className: 'btn btn-sm buttons-copy',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+                                }
                             },
                             {
                                 extend: 'excel',
                                 text: '<i class="fa fa-file-excel-o"></i> إكسل',
-                                className: 'btn btn-sm buttons-excel'
+                                className: 'btn btn-sm buttons-excel',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+                                }
                             },
                             {
                                 extend: 'print',
                                 text: '<i class="fa fa-print"></i> طباعة',
-                                className: 'btn btn-sm buttons-print'
+                                className: 'btn btn-sm buttons-print',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8]
+                                }
                             }
                         ],
                         initComplete: function () {
@@ -311,6 +340,7 @@
                 },
                 error: function(xhr, status, error) {
                     console.error("حدث خطأ:", status, error);
+                    alert("حدث خطأ أثناء تحميل البيانات. الرجاء المحاولة مرة أخرى.");
                 }
             });
         });

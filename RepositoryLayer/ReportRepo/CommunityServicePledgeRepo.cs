@@ -31,6 +31,7 @@ namespace RepositoryLayer.ReportRepo
                     AccusationType = dr["AccusationType"].ToString(),
                     StartDate = DateTime.Parse(dr["StartDate"].ToString()),
                     EndDate = dr["EndDate"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(dr["EndDate"]) : null,
+                    Status = dr["Status"].ToString(),
                     CreatedDate = DateTime.Parse(dr["CreatedDate"].ToString()),
                     CreatedBy = dr["CreatedBy"].ToString(),
 
@@ -52,7 +53,6 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@AccusationType", communityservicepledge.AccusationType),
                 new SqlParameter("@StartDate", communityservicepledge.StartDate),
                 new SqlParameter("@EndDate", communityservicepledge.EndDate ?? (object)DBNull.Value),
-                new SqlParameter("@Signature", communityservicepledge.Signature ?? (object)DBNull.Value),
                 new SqlParameter("@CreatedBy", communityservicepledge.CreatedBy),
                 new SqlParameter("@CreatedDate", communityservicepledge.CreatedDate),
                 new SqlParameter("@EditedBy", communityservicepledge.EditedBy ??(object) DBNull.Value),
@@ -116,7 +116,6 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@AccusationType", communityservicepledge.AccusationType),
                 new SqlParameter("@StartDate", communityservicepledge.StartDate),
                 new SqlParameter("@EndDate", communityservicepledge.EndDate ?? (object)DBNull.Value),
-                new SqlParameter("@Signature", communityservicepledge.Signature ?? (object)DBNull.Value),
                 new SqlParameter("@CreatedBy", communityservicepledge.CreatedBy),
                 new SqlParameter("@CreatedDate", communityservicepledge.CreatedDate),
                 new SqlParameter("@EditedBy", communityservicepledge.EditedBy ??(object) DBNull.Value),
@@ -141,7 +140,7 @@ namespace RepositoryLayer.ReportRepo
         new SqlParameter("@Signature", CommunityPledge.Signature)
     };
 
-            await _helper.ExecuteNonQueryAsync("[PE].[SP_CommunityServicePledge_Sign]", parameters);
+            await _helper.ExecuteNonQueryAsync("[dbo].[SP_CommunityServicePledge_Sign]", parameters);
         }
         #endregion
     }

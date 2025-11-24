@@ -1,0 +1,153 @@
+﻿@model SharedLayer.Models.CommunityServicePledgeDTO
+
+<div id="pdfContent">
+    <div class="pdf-page" style="width: 900px; background: white; padding: 20px; font-family: Arial; direction: rtl; text-align: right; margin: 0;">
+
+        <!-- Header Image -->
+        <img src="~/Content/images/Header.png" style="width:100%; margin-bottom: 10px;" />
+
+        <!-- Main Title -->
+        <h4 class="text-center p-2" style="color: #81715e; font-size: 20px; margin: 10px 0;">تعهد الخدمة المجتمعية</h4>
+
+        <!-- Report Information Section -->
+        <div class="section mt-0">
+            <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">معلومات التقرير</h6>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">رقم التقرير:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@Model.ReportID</td>
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">رقم الملف:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@Model.FileNo</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">الحالة:</td>
+                    <td style="padding: 10px 8px; color: #333;">@Model.Status</td>
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">تاريخ الإنشاء:</td>
+                    <td style="padding: 10px 8px; color: #333;">@(Model.CreatedDate.ToString("yyyy/MM/dd") ?? "-")</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">منشئ التقرير:</td>
+                    <td style="padding: 10px 8px; color: #333;" colspan="3">@Model.CreatedBy</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Convict Information Section -->
+        <div class="section">
+            <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">بيانات المحكوم</h6>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
+                @if (ViewBag.Data != null)
+                {
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                        <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">اسم المحكوم:</td>
+                        <td style="padding: 10px 8px; width: 37%; color: #333;">@ViewBag.Data.Name</td>
+                        <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">الرقم الموحد:</td>
+                        <td style="padding: 10px 8px; width: 37%; color: #333;">@ViewBag.Data.UnifiedNo</td>
+                    </tr>
+                }
+                <tr>
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">نوع التهمة:</td>
+                    <td style="padding: 10px 8px; color: #333;" colspan="3">@Model.AccusationType</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Service Period Section -->
+        <div class="section">
+            <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">فترة الخدمة المجتمعية</h6>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">تاريخ البدء:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@(Model.StartDate?.ToString("yyyy/MM/dd") ?? "غير محدد")</td>
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">تاريخ الانتهاء:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@(Model.EndDate?.ToString("yyyy/MM/dd") ?? "غير محدد")</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">مدة الخدمة:</td>
+                    <td style="padding: 10px 8px; color: #333;">
+                        @if (Model.StartDate.HasValue && Model.EndDate.HasValue)
+                        {
+                            var days = (Model.EndDate.Value - Model.StartDate.Value).Days;
+                            <span>@days يوم</span>
+                        }
+                        else
+                        {
+                            <span>غير محدد</span>
+                        }
+                    </td>
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">الأيام المتبقية:</td>
+                    <td style="padding: 10px 8px; color: #333;">
+                        @if (Model.EndDate.HasValue)
+                        {
+                            var remainingDays = (Model.EndDate.Value - DateTime.Now).Days;
+                            if (remainingDays > 0)
+                            {
+                                <span>@remainingDays يوم</span>
+                            }
+                            else
+                            {
+                                <span>انتهت الخدمة</span>
+                            }
+                        }
+                        else
+                        {
+                            <span>غير محدد</span>
+                        }
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Pledge Section -->
+        <div class="section">
+            <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">التعهد والإقرار</h6>
+            </div>
+            <div style="background: #fff8e6; border: 1px dashed #d6b98a; padding: 15px; line-height: 2; border-radius: 8px; font-size: 13px;">
+                <p style="margin: 0;">
+                    أقر أنا <strong style="color: #81715e;">@(ViewBag.Data != null ? ViewBag.Data.Name : "_______________")</strong> حامل البيانات الموضحة أعلاه
+                    بانه تم تدريبي وشرح قواعد الخدمة المجتمعية وعلى ان التزم بتطبيق الخدمة المجتمعية
+                    حسب ما ورد بنص الحكم وبالأوامر والتعليمات الصادرة من الجهة المنفذة للخدمة المجتمعية
+                    وأن أتحمل كافة المساءلات القانونية في حال مخالفتي لما ذكر أعلاه.
+                </p>
+            </div>
+        </div>
+
+        <!-- Signature Section -->
+        <!-- Signature Section -->
+        @if (!string.IsNullOrWhiteSpace(Model.Signature))
+        {
+            <div class="section" style="margin-top: 20px;">
+                <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                    <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">التوقيع</h6>
+                </div>
+                <div style="text-align: center; padding: 20px; border: 2px solid #81715e; border-radius: 8px; background: #fafafa;">
+                    @if (ViewBag.SignatureBase64 != null)
+                    {
+                        <div class="row">
+                            <label style="font-size:small; color:#6b5f50; font-weight:600;">
+                                توقيع المحكوم (@ViewBag.Data.Name)
+                            </label>
+                        </div>
+                        <img src="@ViewBag.SignatureBase64"
+                             alt="التوقيع"
+                             style="max-width: 400px; max-height: 150px; border: 1px solid #81715e; padding: 10px; border-radius: 8px; background: white;" />
+                    }
+                    
+                </div>
+            </div>
+        }
+
+
+        <!-- Footer -->
+        <div style="border-top: 2px solid #81715e; padding-top: 15px; margin-top: 40px; text-align: center; font-size: 11px; color: #666;">
+            <p style="margin: 3px 0;">تم الطباعة بتاريخ: @DateTime.Now.ToString("yyyy/MM/dd") - الوقت: @DateTime.Now.ToString("HH:mm:ss")</p>
+        </div>
+    </div>
+</div>

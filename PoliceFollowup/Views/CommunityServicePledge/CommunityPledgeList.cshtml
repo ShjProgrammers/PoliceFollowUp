@@ -59,7 +59,6 @@
                 z-index: 1;
             }
 
-
             .page-header img {
                 position: relative;
                 z-index: 1;
@@ -68,6 +67,7 @@
                 padding: 8px;
                 border-radius: 10px;
             }
+
         /* Table Styles */
         table.dataTable thead th {
             background-color: #81715e !important;
@@ -117,6 +117,35 @@
                 outline: none !important;
             }
 
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-inactive {
+            background-color: #29579d;
+            color: #fff;
+        }
+
+        .status-signed {
+            background-color: #17a2b8;
+            color: #fff;
+        }
+
+        .status-active {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .status-pending {
+            background-color: #e6af08;
+            color: #fff;
+        }
+
         @@media print {
             @@page {
                 size: A3 landscape;
@@ -148,13 +177,16 @@
         <table id="TableId" class="display border-0 nowrap" style="width:100%;font-size:smaller">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ReportID)</th>
-                    <th>@Html.DisplayNameFor(model => model.FileNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.AccusationType)</th>
-                    <th>@Html.DisplayNameFor(model => model.StartDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.EndDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedBy)</th>
+                    <th>رقم التقرير</th>
+                    <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
+                    <th>نوع التهمة</th>
+                    <th>تاريخ البداية</th>
+                    <th>تاريخ النهاية</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>أنشئ بواسطة</th>
                     <th>التفاصيل</th>
                 </tr>
             </thead>
@@ -186,39 +218,29 @@
     <script src="~/Scripts/mainScripts/InfoSourceDT.js"></script>
     <script type="text/javascript">
         $(document).ready(function () {
-            // Reusable date formatting function with null handling
-            function formatDateColumn(defaultText) {
-                return function(data, type, row) {
-                    if (type === 'display' || type === 'filter') {
-                        if (!data || data === null) {
-                            return defaultText || "";
-                        }
+            // Status rendering function
+            function renderStatus(data, type, row) {
+                if (type === 'display') {
+                    var statusClass = '';
+                    var statusText = data || 'غير محدد';
 
-                        var match = data.match(/\/Date\((\d+)\)\//);
-                        if (match) {
-                            var date = new Date(parseInt(match[1], 10));
-                            var year = date.getFullYear();
-                            var month = String(date.getMonth() + 1).padStart(2, '0');
-                            var day = String(date.getDate()).padStart(2, '0');
-                            return year + '-' + month + '-' + day;
-                        }
-
-                        try {
-                            var date = new Date(data);
-                            if (!isNaN(date.getTime())) {
-                                var year = date.getFullYear();
-                                var month = String(date.getMonth() + 1).padStart(2, '0');
-                                var day = String(date.getDate()).padStart(2, '0');
-                                return year + '-' + month + '-' + day;
-                            }
-                        } catch(e) {
-                            // Continue to return invalid date message
-                        }
-
-                        return "تاريخ غير صالح";
+                    switch(data) {
+                        case 'جديد':
+                            statusClass = 'status-inactive';
+                            break;
+                        case 'تم التوقيع على التعهد':
+                            statusClass = 'status-signed';
+                            break;
+                        case 'تم التعديل':
+                            statusClass = 'status-pending';
+                            break;
+                        default:
+                            statusClass = 'status-active';
                     }
-                    return data;
-                };
+
+                    return '<span class="status-badge ' + statusClass + '">' + statusText + '</span>';
+                }
+                return data;
             }
 
             var oTable;
@@ -233,45 +255,76 @@
                         columns: [
                             {
                                 data: "ReportID",
-                                width: "8%",
+                                width: "6%",
                                 className: "text-center"
                             },
                             {
                                 data: "FileNo",
-                                width: "10%",
+                                width: "7%",
                                 className: "text-center"
+                            },
+                            {
+                                data: "Name",
+                                width: "12%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "UnifiedNo",
+                                width: "10%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
                             },
                             {
                                 data: "AccusationType",
-                                width: "20%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "StartDate",
-                                width: "12%",
-                                className: "text-center",
-                                render: formatDateColumn("")
-                            },
-                            {
-                                data: "EndDate",
-                                width: "12%",
-                                className: "text-center",
-                                render: formatDateColumn(" ")
-                            },
-                            {
-                                data: "CreatedDate",
-                                width: "12%",
-                                className: "text-center",
-                                render: formatDateColumn("")
-                            },
-                            {
-                                data: "CreatedBy",
                                 width: "15%",
                                 className: "text-center"
                             },
                             {
+                                data: "StartDate",
+                                width: "9%",
+                                className: "text-center",
+                                render: function (data, type, row) {
+                                    if (data && data !== "") {
+                                        return data;
+                                    }
+                                    return "-";
+                                }
+                            },
+                            {
+                                data: "EndDate",
+                                width: "9%",
+                                className: "text-center",
+                                render: function (data, type, row) {
+                                    if (data && data !== "") {
+                                        return data;
+                                    }
+                                    return "-";
+                                }
+                            },
+                            {
+                                data: "Status",
+                                width: "10%",
+                                className: "text-center",
+                                render: renderStatus
+                            },
+                            {
+                                data: "CreatedDate",
+                                width: "9%",
+                                className: "text-center"
+                            },
+                            {
+                                data: "CreatedBy",
+                                width: "10%",
+                                className: "text-center"
+                            },
+                            {
                                 data: null,
-                                width: "8%",
+                                width: "6%",
                                 className: "text-center",
                                 orderable: false,
                                 render: function (data, type, row) {
@@ -302,14 +355,17 @@
                             {
                                 extend: 'copy',
                                 text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
+                                className: 'btn btn-sm buttons-copy',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             },
                             {
                                 extend: 'excel',
                                 text: '<i class="fa fa-file-excel-o"></i> إكسل',
                                 className: 'btn btn-sm buttons-excel',
                                 exportOptions: {
-                                    columns: [0, 1, 2, 3, 4, 5, 6]
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                                 }
                             },
                             {
@@ -317,7 +373,7 @@
                                 text: '<i class="fa fa-print"></i> طباعة',
                                 className: 'btn btn-sm buttons-print',
                                 exportOptions: {
-                                    columns: [0, 1, 2, 3, 4, 5, 6]
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                                 }
                             }
                         ],

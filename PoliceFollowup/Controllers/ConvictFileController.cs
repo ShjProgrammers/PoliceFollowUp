@@ -1,5 +1,7 @@
 ﻿using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Models;
 using System;
 using System.Collections.Generic;
@@ -15,6 +17,8 @@ using static System.Net.WebRequestMethods;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class ConvictFileController : Controller
     {
         #region Repositories and Logs
@@ -43,10 +47,14 @@ namespace PoliceFollowup.Controllers
         readonly SupervisorRepo MasterS = new SupervisorRepo();
         readonly VisitsRepo MasterV = new VisitsRepo();
         readonly ResidenceRepo MasterR = new ResidenceRepo();
+        readonly FinalStatusRepo MasterFS = new FinalStatusRepo();
+        readonly PunishmentTypeRepo MasterPT = new PunishmentTypeRepo();
 
         #endregion
 
         #region Convict File : View All reports
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public ActionResult ConvictFileList()
         {
             return View();
@@ -63,6 +71,7 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Convict File : Add new Report
+        [RoleAuthorize("1", "2", "3", "5")]
 
         public async Task<ActionResult> AddConvictFile()
 
@@ -73,7 +82,7 @@ namespace PoliceFollowup.Controllers
             var model = new ConvictFileDTO
             {
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
 
                 EditNote = " ",
@@ -91,7 +100,7 @@ namespace PoliceFollowup.Controllers
             try
             {
                 CF.CreatedDate = DateTime.Now;
-                CF.CreatedBy = string.IsNullOrWhiteSpace(CF.CreatedBy) ? "مريم سالم الحمادي" : CF.CreatedBy;
+                CF.CreatedBy = string.IsNullOrWhiteSpace(CF.CreatedBy) ? Session["EmployeeName"].ToString() : CF.CreatedBy;
                 CF.EditedBy = string.IsNullOrWhiteSpace(CF.EditedBy) ? " " : CF.EditedBy;
                 CF.EditNote = string.IsNullOrWhiteSpace(CF.EditNote) ? " " : CF.EditNote;
                 CF.ApprovedBy = string.IsNullOrWhiteSpace(CF.ApprovedBy) ? " " : CF.ApprovedBy;
@@ -164,6 +173,8 @@ namespace PoliceFollowup.Controllers
 
 
         #region Convict File : Details
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public async Task<ActionResult> ConvictFileDetails(int id)
         {
             
@@ -179,6 +190,8 @@ namespace PoliceFollowup.Controllers
             ViewBag.PlacesMaster = await MasterP.GetListPlacesAsync();
             ViewBag.SupervisorMaster = await MasterS.GetListSupervisorAsync();
             ViewBag.VisitsMaster = await MasterV.GetListVisitsAsync();
+            ViewBag.MasterStatus = await MasterFS.GetListFinalStatusAsync();
+            ViewBag.MasterPunishmentType = await MasterPT.GetListPunishmentTypeAsync();
 
             ViewBag.ListReceiveCase = await RCRepo.GetListOfReceiveCaseAsync();
             ViewBag.ListCommunityService = await CSRepo.GetListOfCommunityServiceAsync();
@@ -195,7 +208,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = model.ReportID.ToString(),
                 EditNote = " ",
@@ -209,7 +222,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = model.ReportID.ToString(),
                 EditNote = " ",
@@ -223,7 +236,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = model.ReportID.ToString(),
                 EditNote = " ",
@@ -238,7 +251,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -247,13 +260,14 @@ namespace PoliceFollowup.Controllers
                 ApproveDate = DateTime.Now,
                 ApprovedBy = " ",
                 ApproveNotes = " ",
+                Signature = " ",
             };
 
             ViewBag.PledgeHandcuff = new PledgeHandcuffDTO
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -268,7 +282,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -283,7 +297,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -298,7 +312,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = model.ReportID,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -321,6 +335,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Convict File : Update Report
+        [RoleAuthorize("1", "2", "3", "5")]
+
         [HttpGet]
 
         public async Task<ActionResult> UpdateReport(int id)
@@ -345,7 +361,7 @@ namespace PoliceFollowup.Controllers
             ViewBag.NationalityMaster = await MasterN.GetListNationalityAsync();
             ViewBag.ResidenceMaster = await MasterR.GetListResidenceAsync();
 
-            model.EditedBy = "مريم سالم الحمادي";
+            model.EditedBy = Session["EmployeeName"].ToString();
             model.EditDate = DateTime.Now;
             model.Status = "تم التعديل";
             model.ApprovedBy = " ";
@@ -415,7 +431,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -437,7 +453,7 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = CS.ReportID;
-                    CS.CreatedBy = string.IsNullOrWhiteSpace(CS.CreatedBy) ? "مريم سالم الحمادي" : CS.CreatedBy;
+                    CS.CreatedBy = string.IsNullOrWhiteSpace(CS.CreatedBy) ? Session["EmployeeName"].ToString() : CS.CreatedBy;
                     CS.CreatedDate = DateTime.Now;
                     CS.EditedBy = string.IsNullOrWhiteSpace(CS.EditedBy) ? " " : CS.EditedBy;
                     CS.EditNote = string.IsNullOrWhiteSpace(CS.EditNote) ? " " : CS.EditNote;
@@ -482,7 +498,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -504,7 +520,7 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = EM.ReportID;
-                    EM.CreatedBy = string.IsNullOrWhiteSpace(EM.CreatedBy) ? "مريم سالم الحمادي" : EM.CreatedBy;
+                    EM.CreatedBy = string.IsNullOrWhiteSpace(EM.CreatedBy) ? Session["EmployeeName"].ToString() : EM.CreatedBy;
                     EM.CreatedDate = DateTime.Now;
                     EM.EditedBy = string.IsNullOrWhiteSpace(EM.EditedBy) ? " " : EM.EditedBy;
                     EM.EditNote = string.IsNullOrWhiteSpace(EM.EditNote) ? " " : EM.EditNote;
@@ -547,7 +563,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -569,7 +585,7 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = CP.ReportID;
-                    CP.CreatedBy = string.IsNullOrWhiteSpace(CP.CreatedBy) ? "مريم سالم الحمادي" : CP.CreatedBy;
+                    CP.CreatedBy = string.IsNullOrWhiteSpace(CP.CreatedBy) ? Session["EmployeeName"].ToString() : CP.CreatedBy;
                     CP.CreatedDate = DateTime.Now;
                     CP.EditedBy = string.IsNullOrWhiteSpace(CP.EditedBy) ? " " : CP.EditedBy;
                     CP.EditNote = string.IsNullOrWhiteSpace(CP.EditNote) ? " " : CP.EditNote;
@@ -613,7 +629,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -622,6 +638,8 @@ namespace PoliceFollowup.Controllers
                 ApproveDate = null,
                 ApprovedBy = " ",
                 ApproveNotes = " ",
+                Signature = " ",
+
             };
 
             return View();
@@ -635,12 +653,13 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = FR.ReportID;
-                    FR.CreatedBy = string.IsNullOrWhiteSpace(FR.CreatedBy) ? "مريم سالم الحمادي" : FR.CreatedBy;
+                    FR.CreatedBy = string.IsNullOrWhiteSpace(FR.CreatedBy) ? Session["EmployeeName"].ToString() : FR.CreatedBy;
                     FR.CreatedDate = DateTime.Now;
                     FR.EditedBy = string.IsNullOrWhiteSpace(FR.EditedBy) ? " " : FR.EditedBy;
                     FR.EditNote = string.IsNullOrWhiteSpace(FR.EditNote) ? " " : FR.EditNote;
                     FR.ApprovedBy = string.IsNullOrWhiteSpace(FR.ApprovedBy) ? " " : FR.ApprovedBy;
                     FR.ApproveNotes = string.IsNullOrWhiteSpace(FR.ApproveNotes) ? " " : FR.ApproveNotes;
+                    FR.Signature = string.IsNullOrWhiteSpace(FR.Signature) ? " " : FR.Signature;
 
                     #region Logs
 
@@ -679,7 +698,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -701,7 +720,7 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = HP.ReportID;
-                    HP.CreatedBy = string.IsNullOrWhiteSpace(HP.CreatedBy) ? "مريم سالم الحمادي" : HP.CreatedBy;
+                    HP.CreatedBy = string.IsNullOrWhiteSpace(HP.CreatedBy) ? Session["EmployeeName"].ToString() : HP.CreatedBy;
                     HP.CreatedDate = DateTime.Now;
                     HP.EditedBy = string.IsNullOrWhiteSpace(HP.EditedBy) ? " " : HP.EditedBy;
                     HP.EditNote = string.IsNullOrWhiteSpace(HP.EditNote) ? " " : HP.EditNote;
@@ -757,7 +776,7 @@ namespace PoliceFollowup.Controllers
              
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -779,7 +798,7 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = RC.ReportID;
-                    RC.CreatedBy = string.IsNullOrWhiteSpace(RC.CreatedBy) ? "مريم سالم الحمادي" : RC.CreatedBy;
+                    RC.CreatedBy = string.IsNullOrWhiteSpace(RC.CreatedBy) ? Session["EmployeeName"].ToString() : RC.CreatedBy;
                     RC.CreatedDate = DateTime.Now;
                     RC.EditedBy = string.IsNullOrWhiteSpace(RC.EditedBy) ? " " : RC.EditedBy;
                     RC.EditNote = string.IsNullOrWhiteSpace(RC.EditNote) ? " " : RC.EditNote;
@@ -823,7 +842,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 //CaseNo = file.Id.ToString(),
                 EditNote = " ",
@@ -845,7 +864,7 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = V.ReportID;
-                    V.CreatedBy = string.IsNullOrWhiteSpace(V.CreatedBy) ? "مريم سالم الحمادي" : V.CreatedBy;
+                    V.CreatedBy = string.IsNullOrWhiteSpace(V.CreatedBy) ? Session["EmployeeName"].ToString() : V.CreatedBy;
                     V.CreatedDate = DateTime.Now;
                     V.EditedBy = string.IsNullOrWhiteSpace(V.EditedBy) ? " " : V.EditedBy;
                     V.EditNote = string.IsNullOrWhiteSpace(V.EditNote) ? " " : V.EditNote;
@@ -889,7 +908,7 @@ namespace PoliceFollowup.Controllers
             {
                 FileNo = file.Id,
                 CreatedDate = DateTime.Now,
-                CreatedBy = "مريم سالم الحمادي",
+                CreatedBy = Session["EmployeeName"].ToString(),
                 Status = "جديد",
                 EditNote = " ",
                 EditedBy = " ",
@@ -911,7 +930,7 @@ namespace PoliceFollowup.Controllers
                 try
                 {
                     int? id = attch.AttachmentID;
-                    attch.CreatedBy = string.IsNullOrWhiteSpace(attch.CreatedBy) ? "مريم سالم الحمادي" : attch.CreatedBy;
+                    attch.CreatedBy = string.IsNullOrWhiteSpace(attch.CreatedBy) ? Session["EmployeeName"].ToString() : attch.CreatedBy;
                     attch.CreatedDate = DateTime.Now;
                     attch.EditedBy = string.IsNullOrWhiteSpace(attch.EditedBy) ? " " : attch.EditedBy;
                     attch.EditNote = string.IsNullOrWhiteSpace(attch.EditNote) ? " " : attch.EditNote;

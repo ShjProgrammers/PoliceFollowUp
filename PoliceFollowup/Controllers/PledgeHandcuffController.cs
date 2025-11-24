@@ -1,8 +1,11 @@
 ﻿using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
@@ -10,6 +13,8 @@ using System.Web.Mvc;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class PledgeHandcuffController : Controller
     {
 
@@ -17,12 +22,16 @@ namespace PoliceFollowup.Controllers
 
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(ConvictFileController));
         readonly PledgeHandcuffRepo PHRepo = new PledgeHandcuffRepo();
+        readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
+
         readonly DecisionRepo MasterD = new DecisionRepo();
         readonly DeviceNoRepo MasterDN = new DeviceNoRepo();
 
         #endregion
 
         #region Pledge Handcuff : View All reports
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public ActionResult PledgeHandcuffList()
         {
             return View();
@@ -33,12 +42,34 @@ namespace PoliceFollowup.Controllers
         public async Task<JsonResult> GetListOfPledgeHandcuffJson()
         {
             var PledgeHandcuff = await PHRepo.GetListOfPledgeHandcuffAsync();
-            return Json(PledgeHandcuff, JsonRequestBehavior.AllowGet);
-        }
+            var convict = await CFRepo.GetListOfConvictFileAsync();
 
+            // Join the two lists where convict.ReportID = ElectronicMonitoring.FileNo
+            var joinedList = (from em in PledgeHandcuff
+                              join cf in convict on em.FileNo equals cf.ReportID
+                              select new
+                              {
+                                  // From ElectronicMonitoring
+                                  ReportID = em.ReportID,
+                                  FileNo = em.FileNo,
+                                  CaseNo = em.CaseNo,
+                                  JudgmentIssued = em.JudgmentIssued,
+                                  DeviceNo = em.DeviceNo,
+                                  Status = em.Status,
+                                  CreatedDate = em.CreatedDate,
+                                  CreatedBy = em.CreatedBy,
+                                  // From ConvictFile
+                                  Name = cf.Name,
+                                  UnifiedNo = cf.UnifiedNo
+                              }).ToList();
+
+            return Json(joinedList, JsonRequestBehavior.AllowGet);
+        }
         #endregion
 
         #region Pledge Handcuff : Update Report
+        [RoleAuthorize("1", "2", "3", "5")]
+
         [HttpGet]
 
         public async Task<ActionResult> UpdateReport(int id)
@@ -63,7 +94,7 @@ namespace PoliceFollowup.Controllers
             ViewBag.DecisionMaster = await MasterD.GetListDecisionAsync();
             ViewBag.DeviceNoMaster = await MasterDN.GetListDeviceNoAsync();
 
-            model.EditedBy = "مريم سالم الحمادي";
+            model.EditedBy = Session["EmployeeName"].ToString();
             model.EditDate = DateTime.Now;
             model.Status = "تم التعديل";
             model.ApprovedBy = " ";
@@ -105,119 +136,131 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
-        #region Community Service : Details
+        #region Pledge Handcuff : Details
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public async Task<ActionResult> PledgeHandcuffDetails(int id)
         {
-            var model = await PHRepo.GetPledgeHandcuffByIdAsync(id);
+            try
+            {
+                var model = await PHRepo.GetPledgeHandcuffByIdAsync(id);
+                if (model == null) return HttpNotFound();
 
+                // Get convict information
+                var convict = await CFRepo.GetConvictFileByIdAsync(model.FileNo);
+                ViewBag.Data = new ConvictFileDTO
+                {
+                    ReportID = model.FileNo,
+                    UnifiedNo = convict?.UnifiedNo,
+                    Name = convict?.Name
+                };
 
-            return View(model);
+                // Check if base64 signature exists in session
+                string base64Key = $"Signature_Base64_{id}";
+                if (Session[base64Key] != null)
+                {
+                    ViewBag.SignatureBase64 = Session[base64Key].ToString();
+                }
+                else if (!string.IsNullOrWhiteSpace(model.Signature))
+                {
+                    // Convert existing signature file to base64 for PDF
+                    try
+                    {
+                        string signaturePath = Server.MapPath(model.Signature);
+                        if (System.IO.File.Exists(signaturePath))
+                        {
+                            byte[] imageBytes = System.IO.File.ReadAllBytes(signaturePath);
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            ViewBag.SignatureBase64 = $"data:image/png;base64,{base64String}";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Error converting signature to base64 for ReportID: {id}", ex);
+                    }
+                }
+
+                ViewBag.CreatedDate = DateTime.Now;
+                ViewBag.CreatedBy = Session["EmployeeName"]?.ToString();
+                Log.Info("Pledge Handcuff Details Loaded Successfully");
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Exception = ex.Message;
+                ViewBag.ControllerName = ControllerContext.RouteData.Values["controller"];
+                ViewBag.ActionName = ControllerContext.RouteData.Values["action"];
+                Log.Error($"An error occurred while viewing Pledge Handcuff details ID: {id}", ex);
+                return RedirectToAction("Error", "Error");
+            }
         }
 
         #endregion
 
-        public ActionResult AddPledge()
+        #region Pledge Handcuff: Sign File
+        [RoleAuthorize("1", "2", "3")]
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> SignFile(int ReportID, string Signature)
         {
-            return View();
-        }
-
-
-        public ActionResult RecordsPledge()
-        {
-            var records = new List<PledgeHandcuffDTO>();
-            records.AddRange(GetRandomRecords(100));  // Adding 20 random records
-
-            return View(records);
-
-        }
-
-        private List<PledgeHandcuffDTO> GetRandomRecords(int count)
-        {
-            var rand = new Random();
-            var list = new List<PledgeHandcuffDTO>();
-
-            for (int i = 0; i < count; i++)
+            try
             {
-                list.Add(new PledgeHandcuffDTO
+                // First, get the existing pledge data
+                var pledge = await PHRepo.GetPledgeHandcuffByIdAsync(ReportID);
+
+                if (pledge == null)
                 {
-                    ReportID = rand.Next(50000, 100000),
-                    CreatedDate = RandomDay(rand),           
-                    CaseNo = rand.Next(50000, 100000).ToString(),
-                    DeviceNo = rand.Next(50000, 100000).ToString(),       
-                    CreatedBy = rand.Next(26000, 27000).ToString(),
+                    TempData["Error"] = "لم يتم العثور على التقرير.";
+                    return RedirectToAction("PledgeHandcuffList");
+                }
 
-                });
+                // Save the drawn canvas signature as image file
+                if (!string.IsNullOrWhiteSpace(Signature) &&
+                    Signature.StartsWith("data:image/png;base64,"))
+                {
+                    string base64Data = Signature.Replace("data:image/png;base64,", "");
+                    byte[] imageBytes = Convert.FromBase64String(base64Data);
+                    string fileName = $"Signature_{ReportID}_{DateTime.Now:yyyyMMddHHmmss}.png";
+                    string folderPath = Server.MapPath("~/Content/Documents/Signatures/");
+
+                    if (!Directory.Exists(folderPath))
+                        Directory.CreateDirectory(folderPath);
+
+                    string filePath = Path.Combine(folderPath, fileName);
+                    System.IO.File.WriteAllBytes(filePath, imageBytes);
+
+                    // Update the signature path
+                    pledge.Signature = $"~/Content/Documents/Signatures/{fileName}";
+
+                    // Update the status to "تم التوقيع على التعهد"
+                    pledge.Status = "تم التوقيع على التعهد";
+
+                    // Store base64 data in session for PDF export
+                    Session[$"Signature_Base64_{ReportID}"] = Signature;
+                }
+                else
+                {
+                    TempData["Error"] = "التوقيع غير صالح.";
+                    return RedirectToAction("PledgeHandcuffDetails", new { id = ReportID });
+                }
+
+                // Update the pledge in database
+                await PHRepo.SignPledgeHandcuffAsync(pledge);
+
+                TempData["Success"] = "تم التوقيع بنجاح.";
+                return RedirectToAction("PledgeHandcuffDetails", new { id = ReportID });
             }
-
-            return list;
-        }
-
-        private string GetRandomName(Random rand)
-        {
-            string[] names = {
-        "عبدالله علي ناصر",
-        "أمجد محمد أمجد",
-        "عبدالوهاب علي أحمد",
-        "يوسف سلطان محمد",
-        "خالد عبدالعزيز سالم",
-        "عمر محمود عبدالرحمن",
-        "سالم إبراهيم حسين",
-        "محمد طارق عبدالكريم",
-        "إبراهيم فهد عبدالله",
-        "حسن سعيد علي",
-        "أحمد عبدالرحمن الفضلي",
-        "علي ناصر أحمد",
-        "سعيد راشد سالم",
-        "عبدالله خالد القحطاني",
-        "يوسف جمال العتيبي",
-        "عبدالرحمن فيصل عبدالله",
-        "أحمد حسين يوسف",
-        "علي عبدالله إبراهيم",
-        "طارق زيد عبدالرحمن",
-        "سالم جمعة خالد"
-    };
-
-            return names[rand.Next(names.Length)];
-        }
-
-
-
-        private string GetRandomUnifiedNo(Random rand)
-        {
-            const string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            const string digits = "0123456789";
-
-            // Generate 6 digits
-            char[] digitChars = new char[6];
-            for (int i = 0; i < 6; i++)
+            catch (Exception ex)
             {
-                digitChars[i] = digits[rand.Next(digits.Length)];
+                ViewBag.Exception = ex.Message;
+                Log.Error($"An error occurred while signing pledge ID: {ReportID}", ex);
+                TempData["Error"] = "حدث خطأ أثناء حفظ التوقيع.";
+                return RedirectToAction("PledgeHandcuffDetails", new { id = ReportID });
             }
-
-            // Generate 3 letters
-            char[] letterChars = new char[3];
-            for (int i = 0; i < 3; i++)
-            {
-                letterChars[i] = letters[rand.Next(letters.Length)];
-            }
-
-            // Combine and shuffle
-            var allChars = digitChars.Concat(letterChars).ToList();
-            allChars = allChars.OrderBy(x => rand.Next()).ToList();
-
-            return new string(allChars.ToArray());
         }
+        #endregion
 
-        private DateTime RandomDay(Random rand)
-        {
-            DateTime start = new DateTime(2010, 1, 1);
-            int range = (DateTime.Today - start).Days;
-            return start.AddDays(rand.Next(range));
-        }
-
-        public ActionResult Details()
-        {
-            return View();
-        }
+        
     }
 }

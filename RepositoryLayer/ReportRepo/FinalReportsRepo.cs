@@ -29,9 +29,9 @@ namespace RepositoryLayer.ReportRepo
                     ReportID = Int32.Parse(dr["ReportID"].ToString()),
                     FileNo = Int32.Parse(dr["FileNo"].ToString()),     
                     CaseNo = dr["CaseNo"].ToString(),
-                    ImplementingAuthority = dr["ImplementingAuthority"].ToString(),
-                    ImplementingDate = DateTime.Parse(dr["ImplementingDate"].ToString()),
-                    EndDate = DateTime.Parse(dr["EndDate"].ToString()),
+                    PunishmentType = dr["PunishmentType"].ToString(),
+                    ImplementingAuthority = dr["ImplementingAuthority"].ToString(),      
+                    FinalStatus = dr["FinalStatus"].ToString(),
                     Status = dr["Status"].ToString(),
                     CreatedDate = DateTime.Parse(dr["CreatedDate"].ToString()),
                     CreatedBy = dr["CreatedBy"].ToString(),
@@ -52,10 +52,13 @@ namespace RepositoryLayer.ReportRepo
             {
                 new SqlParameter("@FileNo", finalReports.FileNo),
                 new SqlParameter("@CaseNo", finalReports.CaseNo),
+                new SqlParameter("@PunishmentType", finalReports.PunishmentType),
                 new SqlParameter("@ImplementingAuthority", finalReports.ImplementingAuthority),
                 new SqlParameter("@ImplementingDate", finalReports.ImplementingDate),
                 new SqlParameter("@EndDate", finalReports.EndDate),
                 new SqlParameter("@ReportSummary", finalReports.ReportSummary?? (object)DBNull.Value),
+                new SqlParameter("@FinalStatus", finalReports.FinalStatus?? (object)DBNull.Value),
+                new SqlParameter("@Signature", finalReports.Signature?? (object)DBNull.Value),
                 new SqlParameter("@CreatedBy", finalReports.CreatedBy),
                 new SqlParameter("@CreatedDate", finalReports.CreatedDate),
                 new SqlParameter("@EditedBy", finalReports.EditedBy?? (object)DBNull.Value),
@@ -90,10 +93,13 @@ namespace RepositoryLayer.ReportRepo
                     ReportID = Int32.Parse(dr["ReportID"].ToString()),
                     FileNo = Int32.Parse(dr["FileNo"].ToString()),
                     CaseNo = dr["CaseNo"].ToString(),
+                    PunishmentType = dr["PunishmentType"].ToString(),
                     ImplementingAuthority = dr["ImplementingAuthority"].ToString(),
                     ImplementingDate = DateTime.Parse(dr["ImplementingDate"].ToString()),
                     EndDate = DateTime.Parse(dr["EndDate"].ToString()),
                     ReportSummary = dr["ReportSummary"] != DBNull.Value ? Convert.ToString(dr["ReportSummary"]) : null,
+                    Signature = dr["Signature"] != DBNull.Value ? Convert.ToString(dr["Signature"]) : null,
+                    FinalStatus = dr["FinalStatus"] != DBNull.Value ? Convert.ToString(dr["FinalStatus"]) : null,
                     CreatedDate = DateTime.Parse(dr["CreatedDate"].ToString()),
                     CreatedBy = dr["CreatedBy"].ToString(),
                     EditDate = dr["EditDate"] != DBNull.Value ? Convert.ToDateTime(dr["EditDate"]) : (DateTime?)null,
@@ -119,10 +125,12 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@ReportID", finalReports.ReportID),
                 new SqlParameter("@FileNo", finalReports.FileNo),
                 new SqlParameter("@CaseNo", finalReports.CaseNo),
+                new SqlParameter("@PunishmentType", finalReports.PunishmentType),
                 new SqlParameter("@ImplementingAuthority", finalReports.ImplementingAuthority),
                 new SqlParameter("@ImplementingDate", finalReports.ImplementingDate),
                 new SqlParameter("@EndDate", finalReports.EndDate),
                 new SqlParameter("@ReportSummary", finalReports.ReportSummary?? (object)DBNull.Value),
+                new SqlParameter("@FinalStatus", finalReports.FinalStatus?? (object)DBNull.Value),
                 new SqlParameter("@CreatedBy", finalReports.CreatedBy),
                 new SqlParameter("@CreatedDate", finalReports.CreatedDate),
                 new SqlParameter("@EditedBy", finalReports.EditedBy?? (object)DBNull.Value),
@@ -154,5 +162,20 @@ namespace RepositoryLayer.ReportRepo
         }
         #endregion
 
+        #region Sign Final Reports
+        public async Task SignFinalReportsAsync(FinalReportsDTO finalReports)
+        {
+            IDbDataParameter[] parameters =
+            {
+        new SqlParameter("@ReportID", finalReports.ReportID),
+        new SqlParameter("@Signature", (object)finalReports.Signature ?? DBNull.Value),
+        new SqlParameter("@Status", (object)finalReports.Status ?? DBNull.Value),
+        new SqlParameter("@ApprovedBy", (object)finalReports.ApprovedBy ?? DBNull.Value),
+        new SqlParameter("@ApproveDate", (object)finalReports.ApproveDate ?? DBNull.Value),
+        new SqlParameter("@ApproveNotes", (object)finalReports.ApproveNotes ?? DBNull.Value)
+    };
+            await _helper.ExecuteNonQueryAsync("[dbo].[SP_FinalReports_Sign]", parameters);
+        }
+        #endregion
     }
 }

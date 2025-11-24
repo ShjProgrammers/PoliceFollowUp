@@ -219,63 +219,77 @@
         @Html.ValidationSummary(true, "", new { @class = "text-danger" })
         @Html.HiddenFor(model => model.ReportID)
 
-        <div class="form-card">
-            <div class="Subtitle">بيانات التقرير النهائي</div>
+<div class="form-card">
+    <div class="Subtitle">بيانات التقرير النهائي</div>
 
-            <div class="row">
-                <div class="col-md-4">
-                    <label class="control-label">رقم التقرير</label>
-                    @Html.TextBoxFor(model => model.ReportID, new { @class = "form-control", @readonly = "readonly" })
-                </div>
-                <div class="col-md-4">
-                    <label class="control-label">رقم الملف</label>
-                    @Html.TextBoxFor(model => model.FileNo, new { @class = "form-control", @readonly = "readonly" })
-                </div>
-                <div class="col-md-4">
-                    <label class="control-label">رقم القضية</label>
-                    @Html.TextBoxFor(model => model.CaseNo, new { @class = "form-control is-invalid", @Required = "@Required" })
-                    @Html.ValidationMessageFor(model => model.CaseNo, "", new { @class = "text-danger" })
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-4">
-                    <label class="control-label">جهة التنفيذ</label>
-                    @Html.DropDownListFor(model => model.ImplementingAuthority, new SelectList(ViewBag.AuthorityMaster, "AuthorityName", "AuthorityName"), "يرجى الاختيار", new { @Id = "ImplementingAuthority", @class = "form-control is-invalid", @Required = "@Required" })
-                    @Html.ValidationMessageFor(model => model.ImplementingAuthority, "", new { @class = "text-danger" })
-                </div>
-                <div class="col-md-4">
-                    <label class="control-label">تاريخ التنفيذ</label>
-                    @Html.TextBoxFor(model => model.ImplementingDate, "{0:yyyy-MM-dd}", new { @class = "form-control is-invalid", @Required = "@Required", type = "date" })
-                    @Html.ValidationMessageFor(model => model.ImplementingDate, "", new { @class = "text-danger" })
-                </div>
-                <div class="col-md-4">
-                    <label class="control-label">تاريخ الانتهاء</label>
-                    @Html.TextBoxFor(model => model.EndDate, "{0:yyyy-MM-dd}", new { @class = "form-control is-invalid", @Required = "@Required", type = "date" })
-                    @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="col-md-12">
-                    <label class="control-label">موجز التقرير النهائي</label>
-                    @Html.TextAreaFor(m => m.ReportSummary, new { @class = "form-control", rows = 4, placeholder = "اكتب موجز التقرير هنا..." })
-                </div>
-            </div>
-
-            <!-- Hidden fields -->
-            <div style="display:none">
-                @Html.EditorFor(model => model.CreatedDate)
-                @Html.EditorFor(model => model.CreatedBy)
-                @Html.EditorFor(model => model.EditedBy)
-                @Html.EditorFor(model => model.EditDate)
-                @Html.EditorFor(model => model.EditNote)
-                @Html.EditorFor(model => model.Status)
-            </div>
-
-            <div class="mt-4" style="text-align: left !important;">
-                <input type="submit" class="btn btn-sm btn-Add" value="حفظ" />
-            </div>
+    <div class="row">
+        <div class="col-md-4">
+            <label class="control-label">رقم التقرير</label>
+            @Html.TextBoxFor(model => model.ReportID, new { @class = "form-control", @readonly = "readonly" })
         </div>
+        <div class="col-md-4">
+            <label class="control-label">رقم الملف</label>
+            @Html.TextBoxFor(model => model.FileNo, new { @class = "form-control", @readonly = "readonly" })
+        </div>
+        <div class="col-md-4">
+            <label class="control-label">رقم القضية</label>
+            @Html.TextBoxFor(model => model.CaseNo, new { @class = "form-control is-invalid", @Required = "@Required" })
+            @Html.ValidationMessageFor(model => model.CaseNo, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <label class="control-label">نوع العقوبة</label>
+            @Html.DropDownListFor(model => model.PunishmentType, new SelectList(ViewBag.MasterPunishmentType, "PunishmentTypeName", "PunishmentTypeName"), "يرجى الاختيار", new { @Id = "PunishmentType", @class = "form-control is-invalid", @Required = "@Required" })
+            @Html.ValidationMessageFor(model => model.PunishmentType, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="col-md-4">
+            <label class="control-label">تاريخ التنفيذ</label>
+            @Html.TextBoxFor(model => model.ImplementingDate, "{0:yyyy-MM-dd}", new { @class = "form-control is-invalid", @Required = "@Required", type = "date" })
+            @Html.ValidationMessageFor(model => model.ImplementingDate, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-md-4">
+            <label class="control-label">تاريخ الانتهاء</label>
+            @Html.TextBoxFor(model => model.EndDate, "{0:yyyy-MM-dd}", new { @class = "form-control is-invalid", @Required = "@Required", type = "date" })
+            @Html.ValidationMessageFor(model => model.EndDate, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <label class="control-label">جهة التنفيذ</label>
+            @Html.DropDownListFor(model => model.ImplementingAuthority, new SelectList(ViewBag.AuthorityMaster, "AuthorityName", "AuthorityName"), "يرجى الاختيار", new { @Id = "ImplementingAuthority", @class = "form-control is-invalid", @Required = "@Required" })
+            @Html.ValidationMessageFor(model => model.ImplementingAuthority, "", new { @class = "text-danger" })
+        </div>
+        <div class="col-md-4">
+            <label class="control-label">الحالة النهائية</label>
+            @Html.TextBoxFor(model => model.FinalStatus, new { @class = "form-control is-invalid", @Required = "@Required" })
+            @Html.ValidationMessageFor(model => model.FinalStatus, "", new { @class = "text-danger" })
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <label class="control-label">موجز التقرير النهائي</label>
+            @Html.TextAreaFor(m => m.ReportSummary, new { @class = "form-control", rows = 4, placeholder = "اكتب موجز التقرير هنا..." })
+        </div>
+    </div>
+
+    <!-- Hidden fields -->
+    <div style="display:none">
+        @Html.EditorFor(model => model.CreatedDate)
+        @Html.EditorFor(model => model.CreatedBy)
+        @Html.EditorFor(model => model.EditedBy)
+        @Html.EditorFor(model => model.EditDate)
+        @Html.EditorFor(model => model.EditNote)
+        @Html.EditorFor(model => model.Status)
+    </div>
+
+    <div class="mt-4" style="text-align: left !important;">
+        <input type="submit" class="btn btn-sm btn-Add" value="حفظ" />
+    </div>
+</div>
     }
 </div>

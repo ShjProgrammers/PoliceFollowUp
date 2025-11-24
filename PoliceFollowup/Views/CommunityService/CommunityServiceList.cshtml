@@ -1,5 +1,4 @@
 ﻿@model IEnumerable<SharedLayer.Models.CommunityServiceDTO>
-
 @{
     ViewBag.Title = "قائمة تنفيذ الخدمة المجتمعية";
 }
@@ -58,7 +57,6 @@
                 position: relative;
                 z-index: 1;
             }
-
 
             .page-header img {
                 position: relative;
@@ -137,7 +135,7 @@
         <div class="col-md-12">
             <div class="page-header">
                 <div class="d-flex align-items-center" style="gap: 15px;">
-                    <img src="~/Content/images/read.png" width="40" />
+                    <img src="~/Content/images/monitor.png" width="40" />
                     <h3 class="mb-0">قائمة تنفيذ الخدمة المجتمعية</h3>
                 </div>
             </div>
@@ -149,14 +147,16 @@
         <table id="TableId" class="display border-0 nowrap" style="width:100%;font-size:smaller">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ReportID)</th>
-                    <th>@Html.DisplayNameFor(model => model.FileNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.CaseNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.Blame)</th>
-                    <th>@Html.DisplayNameFor(model => model.StartDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.EndDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedBy)</th>
+                    <th>رقم التقرير</th>
+                    <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
+                    <th>رقم القضية</th>
+                    <th>التهمة</th>
+                    <th>تاريخ بدء التنفيذ</th>
+                    <th>تاريخ الانتهاء</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>أنشئ بواسطة</th>
                     <th>التفاصيل</th>
                 </tr>
             </thead>
@@ -187,157 +187,184 @@
     <script src="~/Scripts/DataTables/buttons.print.min.js"></script>
     <script src="~/Scripts/mainScripts/InfoSourceDT.js"></script>
     <script type="text/javascript">
-        $(document).ready(function () {
-            var oTable;
-            $.ajax({
-                url: "@Url.Action("GetListOfCommunityServiceJson", "CommunityService")",
-                type: "GET",
-                dataType: "json",
-                success: function(data) {
-                    oTable = $('#TableId').DataTable({
-                        data: data,
-                        responsive: true,
-                        columns: [
-                            {
-                                data: "ReportID",
-                                width: "7%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "FileNo",
-                                width: "10%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "CaseNo",
-                                width: "12%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "Blame",
-                                width: "18%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "StartDate",
-                                width: "10%",
-                                className: "text-center",
-                                render: function (data, type, row) {
-                                    if (type === 'display' || type === 'filter') {
-                                        var match = data.match(/\/Date\((\d+)\)\//);
-                                        if (match) {
-                                            var date = new Date(parseInt(match[1], 10));
-                                            var formattedDate = date.getFullYear() + '-' +
-                                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
-                                                String(date.getDate()).padStart(2, '0');
-                                            return formattedDate;
-                                        }
-                                        return "تاريخ غير صحيح";
-                                    }
-                                    return data;
-                                }
-                            },
-                            {
-                                data: "EndDate",
-                                width: "10%",
-                                className: "text-center",
-                                render: function (data, type, row) {
-                                    if (type === 'display' || type === 'filter') {
-                                        var match = data.match(/\/Date\((\d+)\)\//);
-                                        if (match) {
-                                            var date = new Date(parseInt(match[1], 10));
-                                            var formattedDate = date.getFullYear() + '-' +
-                                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
-                                                String(date.getDate()).padStart(2, '0');
-                                            return formattedDate;
-                                        }
-                                        return "تاريخ غير صحيح";
-                                    }
-                                    return data;
-                                }
-                            },
-                            {
-                                data: "CreatedDate",
-                                width: "10%",
-                                className: "text-center",
-                                render: function (data, type, row) {
-                                    if (type === 'display' || type === 'filter') {
-                                        var match = data.match(/\/Date\((\d+)\)\//);
-                                        if (match) {
-                                            var date = new Date(parseInt(match[1], 10));
-                                            var formattedDate = date.getFullYear() + '-' +
-                                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
-                                                String(date.getDate()).padStart(2, '0');
-                                            return formattedDate;
-                                        }
-                                        return "تاريخ غير صحيح";
-                                    }
-                                    return data;
-                                }
-                            },
-                            {
-                                data: "CreatedBy",
-                                width: "13%",
-                                className: "text-center"
-                            },
-                            {
-                                data: null,
-                                width: "7%",
-                                className: "text-center",
-                                render: function (data, type, row) {
-                                    return '<a href="/CommunityService/CommunityServiceDetails/' + row.ReportID + '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" style="text-decoration:none">' +
-                                           '<img src="/Content/images/View.png" width="26" style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" onmouseout="this.style.transform=\'scale(1)\'" /> ' +
-                                           '</a>';
-                                }
-                            }
-                        ],
-                        order: [[0, 'desc']],
-                        language: {
-                            search: "",
-                            searchPlaceholder: "🔍 البحث...",
-                            sLengthMenu: "عرض _MENU_ سجل",
-                            info: "عرض _START_ إلى _END_ من إجمالي _TOTAL_ سجل",
-                            infoFiltered: "(تصفية من _MAX_ سجل)",
-                            infoEmpty: "لا توجد سجلات",
-                            zeroRecords: "لم يتم العثور على نتائج",
-                            paginate: {
-                                next: 'التالي',
-                                previous: 'السابق'
-                            }
-                        },
-                        dom: 'Bfrtip',
-                        buttons: [
-                            {
-                                extend: 'copy',
-                                text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
-                            },
-                            {
-                                extend: 'excel',
-                                text: '<i class="fa fa-file-excel-o"></i> إكسل',
-                                className: 'btn btn-sm buttons-excel'
-                            },
-                            {
-                                extend: 'print',
-                                text: '<i class="fa fa-print"></i> طباعة',
-                                className: 'btn btn-sm buttons-print'
-                            }
-                        ],
-                        initComplete: function () {
-                            $('.dataTables_filter input').addClass('form-control');
-                            $('[data-toggle="tooltip"]').tooltip();
-                        }
-                    });
+$(document).ready(function () {
+    // دالة لتنسيق التاريخ
+    function formatDate(data) {
+        if (!data || data === "") {
+            return "-";
+        }
 
-                    $('input', oTable.table().header()).on('keyup', function () {
-                        var colIdx = $(this).closest('th').index();
-                        oTable.column(colIdx).search(this.value).draw();
-                    });
+        // تحقق إذا كان التاريخ بصيغة /Date(timestamp)/
+        var match = data.match(/\/Date\((\d+)\)\//);
+        if (match) {
+            var date = new Date(parseInt(match[1], 10));
+            var year = date.getFullYear();
+            var month = String(date.getMonth() + 1).padStart(2, '0');
+            var day = String(date.getDate()).padStart(2, '0');
+            return year + '-' + month + '-' + day;
+        }
+
+        // إذا كان التاريخ بصيغة عادية
+        try {
+            var date = new Date(data);
+            if (!isNaN(date.getTime())) {
+                var year = date.getFullYear();
+                var month = String(date.getMonth() + 1).padStart(2, '0');
+                var day = String(date.getDate()).padStart(2, '0');
+                return year + '-' + month + '-' + day;
+            }
+        } catch(e) {
+            return data;
+        }
+
+        return data;
+    }
+
+    var oTable;
+    $.ajax({
+        url: "@Url.Action("GetListOfCommunityServiceJson", "CommunityService")",
+        type: "GET",
+        dataType: "json",
+        success: function(data) {
+            oTable = $('#TableId').DataTable({
+                data: data,
+                responsive: true,
+                columns: [
+                    {
+                        data: "ReportID",
+                        width: "6%",
+                        className: "text-center"
+                    },
+                    {
+                        data: "FileNo",
+                        width: "7%",
+                        className: "text-center"
+                    },
+                    {
+                        data: "Name",
+                        width: "11%",
+                        className: "text-center",
+                        render: function(data, type, row) {
+                            return data || "-";
+                        }
+                    },
+                    {
+                        data: "UnifiedNo",
+                        width: "9%",
+                        className: "text-center",
+                        render: function(data, type, row) {
+                            return data || "-";
+                        }
+                    },
+                    {
+                        data: "CaseNo",
+                        width: "9%",
+                        className: "text-center"
+                    },
+                    {
+                        data: "Blame",
+                        width: "12%",
+                        className: "text-center"
+                    },
+                    {
+                        data: "StartDate",
+                        width: "9%",
+                        className: "text-center",
+                        render: function (data, type, row) {
+                            return formatDate(data);
+                        }
+                    },
+                    {
+                        data: "EndDate",
+                        width: "9%",
+                        className: "text-center",
+                        render: function (data, type, row) {
+                            return formatDate(data);
+                        }
+                    },
+                    {
+                        data: "CreatedDate",
+                        width: "9%",
+                        className: "text-center",
+                        render: function (data, type, row) {
+                            return formatDate(data);
+                        }
+                    },
+                    {
+                        data: "CreatedBy",
+                        width: "10%",
+                        className: "text-center"
+                    },
+                    {
+                        data: null,
+                        width: "6%",
+                        className: "text-center",
+                        orderable: false,
+                        render: function (data, type, row) {
+                            return '<a href="/CommunityService/CommunityServiceDetails/' + row.ReportID +
+                                   '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" ' +
+                                   'style="text-decoration:none"><img src="/Content/images/View.png" width="26" ' +
+                                   'style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" ' +
+                                   'onmouseout="this.style.transform=\'scale(1)\'" /> </a>';
+                        }
+                    }
+                ],
+                order: [[0, 'desc']],
+                language: {
+                    search: "",
+                    searchPlaceholder: "🔍 البحث...",
+                    sLengthMenu: "عرض _MENU_ سجل",
+                    info: "عرض _START_ إلى _END_ من إجمالي _TOTAL_ سجل",
+                    infoFiltered: "(تصفية من _MAX_ سجل)",
+                    infoEmpty: "لا توجد بيانات",
+                    zeroRecords: "لم يتم العثور على نتائج",
+                    paginate: {
+                        next: 'التالي',
+                        previous: 'السابق'
+                    }
                 },
-                error: function(xhr, status, error) {
-                    console.error("حدث خطأ:", status, error);
+                dom: 'Bfrtip',
+                buttons: [
+                    {
+                        extend: 'copy',
+                        text: '<i class="fa fa-copy"></i> نسخ',
+                        className: 'btn btn-sm buttons-copy',
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                        }
+                    },
+                    {
+                        extend: 'excel',
+                        text: '<i class="fa fa-file-excel-o"></i> إكسل',
+                        className: 'btn btn-sm buttons-excel',
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                        }
+                    },
+                    {
+                        extend: 'print',
+                        text: '<i class="fa fa-print"></i> طباعة',
+                        className: 'btn btn-sm buttons-print',
+                        exportOptions: {
+                            columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                        }
+                    }
+                ],
+                initComplete: function () {
+                    $('.dataTables_filter input').addClass('form-control');
+                    $('[data-toggle="tooltip"]').tooltip();
                 }
             });
-        });
-    </script>
+
+            $('input', oTable.table().header()).on('keyup', function () {
+                var colIdx = $(this).closest('th').index();
+                oTable.column(colIdx).search(this.value).draw();
+            });
+        },
+        error: function(xhr, status, error) {
+            console.error("حدث خطأ:", status, error);
+            alert("حدث خطأ أثناء تحميل البيانات. الرجاء المحاولة مرة أخرى.");
+        }
+    });
+});    </script>
 }

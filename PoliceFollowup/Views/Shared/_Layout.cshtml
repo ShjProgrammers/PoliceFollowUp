@@ -19,30 +19,103 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
     <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
     <style>
+    * {
+        font-family: Changa;
+        direction: rtl;
+    }
 
-        * {
-            font-family: Changa;
-            direction: rtl;
-        }
+    body {
+        margin: 0;
+        padding: 0;
+    }
 
-        body {
-            margin: 0px;
-            margin: 0;
-            padding: 0;
-        }
+    .btn-Create {
+        background-color: #81715e;
+        color: white;
+    }
 
+    .btn-Create:hover {
+        background-color: #c0b7aa;
+        color: #403b36;
+    }
 
-        .btn-Create {
-            background-color: #81715e;
-            color: white;
-        }
+    footer {
+        background: linear-gradient(135deg, #6d5f4e 0%, #5a4d3e 100%);
+        color: white;
+        padding: 15px 0;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        flex-shrink: 0;
+    }
+        /* Icons wrapper in navbar */
+    .icon-links-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
 
-            .btn-Create:hover {
-                background-color: #c0b7aa;
-                color: #403b36;
+    .icon-links-container {
+        display: inline-flex !important;
+        flex-direction: row !important;
+        gap: 5px;
+        align-items: center;
+        padding: 10px 5px; /* Further reduced horizontal padding */
+    }
+
+    .icon-link {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        padding: 8px !important;
+        background: transparent;
+        border-radius: 5px;
+        transition: background 0.3s ease;
+    }
+
+    .icon-link:hover {
+        background: rgba(129, 113, 94, 0.1);
+    }
+
+    .icon-link img {
+        display: block;
+    }
+    .nav-dropdown {
+    position: absolute;
+    top: 100% !important; /* Position below the parent */
+    bottom: auto !important; /* Remove bottom positioning */
+    margin-top: 5px; /* Add small gap */
+}
+
+    /* Remove arrows from icon links */
+    .nav-list > li:first-child a::after,
+    .nav-list > li:nth-child(2) a::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    /* Make nav items closer and aligned */
+            .nav-list > li {
+                margin: 0 !important;
+                display: inline-flex;
+                align-items: center;
             }
-    </style>
-</head>
+
+    /* Align user link vertically with home icon */
+            .nav-list > li > a {
+                display: inline-flex;
+                align-items: center;
+            }
+
+
+        /* Responsive adjustments */
+        @@media (max-width: 768px) {
+            .icon-links-container {
+                gap: 10px;
+                padding: 5px 10px;
+            }
+        }
+    </style></head>
 <body style=" background-color: #f5f4f3;">
     <section class="navigation ">
         <div class="nav-container">
@@ -56,36 +129,45 @@
             <nav class="navList no-print">
                 <div class="nav-mobile"><a id="nav-toggle" href="#!"><span></span></a></div>
                 <ul class="nav-list">
-                    <li>
-                        <a href='@Url.Action("Index", "Home", new { area = "" })'>الرئيسية</a>
+                    <li class="icon-links-wrapper">
+                        <div class="icon-links-container">
+                            <a class="icon-link" href='@Url.Content("/Home/Index")'>
+                                <img src="~/Content/images/house.png" width="26" />
+                            </a>
+                        </div>
                     </li>
 
                     <li>
-                        <a href="#!">إدارة النظام </a>
+                        <a href="#!">
+                            <i class='fas fa-user' style="margin:0px 5px; font-size: 18px;"></i>
+                            @if (Session["EmployeeName"] != null)
+                            {
+                                <span>@Session["EmployeeName"]</span>
+                            }
+                            else
+                            {
+                                <span>المستخدم</span>
+                            }
+                        </a>
                         <ul class="nav-dropdown">
                             <li>
-                                <a href='@Url.Action("Master", "Master")'>إدارة الرموز</a>
+                                <a class="icon-link" href='@Url.Action("Master", "Master")'>
+                                    <img src="~/Content/images/settings.png" width="18" />إدارة الرموز
+                                </a>
                             </li>
                             <li>
-                                <a href='@Url.Action("MainPage", "Home")'>الصلاحيات</a>
+                                @using (Html.BeginForm("LogOff", "User", FormMethod.Post, new { id = "logoffForm", @class = "m-0" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <a class="icon-link" href="javascript:document.getElementById('logoffForm').submit()" style="cursor:pointer;">
+                                        <i class="fas fa-sign-out-alt" style="margin-left:5px;"></i>تسجيل الخروج
+                                    </a>
+                                }
                             </li>
                         </ul>
                     </li>
-
-                    <li>
-                        <a href="#!"><i class='bx bx-user' style="margin:0px 5px;"></i>المستخدم</a>
-                        <ul class="nav-dropdown">
-                            <li>
-                                <a href="#!">الإعدادات</a>
-                            </li>
-                            <li>
-                                <a href="#!">تسجيل الخروج</a>
-                            </li>
-
-                        </ul>
-                    </li>
-                </ul>
-            </nav>
+                </ul>        
+            </nav>  
         </div>
     </section>
 
@@ -93,7 +175,9 @@
         @RenderBody()
     </div>
     <footer class="fixed-bottom p-2" style="background-color: #40382F; font-size: smaller;">
-        <div class="text-center text-white-50">تصميم و تطوير إدارة الخدمات الرقمية <br /> قسم البرامج و النظم</div>
+        <div class="text-center text-white-50">
+            تصميم و تطوير إدارة الخدمات الرقمية - قسم البرامج والحلول الرقمية
+        </div>
 
     </footer>
 

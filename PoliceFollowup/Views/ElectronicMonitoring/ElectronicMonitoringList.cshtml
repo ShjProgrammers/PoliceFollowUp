@@ -58,7 +58,6 @@
                 z-index: 1;
             }
 
-
             .page-header img {
                 position: relative;
                 z-index: 1;
@@ -148,14 +147,16 @@
         <table id="TableId" class="display border-0 nowrap" style="width:100%;font-size:smaller">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ReportID)</th>
-                    <th>@Html.DisplayNameFor(model => model.FileNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.CaseNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.JudgmentType)</th>
-                    <th>@Html.DisplayNameFor(model => model.StartMonitoringDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.EndMonitoringDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedBy)</th>
+                    <th>رقم التقرير</th>
+                    <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
+                    <th>رقم القضية</th>
+                    <th>نوع الحكم</th>
+                    <th>تاريخ بداية المراقبة</th>
+                    <th>تاريخ نهاية المراقبة</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>أنشئ بواسطة</th>
                     <th>التفاصيل</th>
                 </tr>
             </thead>
@@ -234,54 +235,70 @@
                         columns: [
                             {
                                 data: "ReportID",
-                                width: "7%",
+                                width: "6%",
                                 className: "text-center"
                             },
                             {
                                 data: "FileNo",
+                                width: "7%",
+                                className: "text-center"
+                            },
+                            {
+                                data: "Name",
+                                width: "11%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "UnifiedNo",
+                                width: "9%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "CaseNo",
                                 width: "9%",
                                 className: "text-center"
                             },
                             {
-                                data: "CaseNo",
-                                width: "11%",
-                                className: "text-center"
-                            },
-                            {
                                 data: "JudgmentType",
-                                width: "15%",
+                                width: "12%",
                                 className: "text-center"
                             },
                             {
                                 data: "StartMonitoringDate",
-                                width: "11%",
+                                width: "9%",
                                 className: "text-center",
                                 render: formatDateColumn("")
                             },
                             {
                                 data: "EndMonitoringDate",
-                                width: "11%",
+                                width: "9%",
                                 className: "text-center",
-                                render: formatDateColumn(" ")
+                                render: formatDateColumn("")
                             },
                             {
                                 data: "CreatedDate",
-                                width: "11%",
+                                width: "9%",
                                 className: "text-center",
                                 render: formatDateColumn("")
                             },
                             {
                                 data: "CreatedBy",
-                                width: "13%",
+                                width: "10%",
                                 className: "text-center"
                             },
                             {
                                 data: null,
-                                width: "7%",
+                                width: "6%",
                                 className: "text-center",
                                 orderable: false,
                                 render: function (data, type, row) {
-                                    return '<a href="/ElectronicMonitoring/ElectronicMonitoringDetails/' + row.ReportID  +
+                                    return '<a href="/ElectronicMonitoring/ElectronicMonitoringDetails/' + row.ReportID +
                                            '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" ' +
                                            'style="text-decoration:none"><img src="/Content/images/View.png" width="26" ' +
                                            'style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" ' +
@@ -308,14 +325,17 @@
                             {
                                 extend: 'copy',
                                 text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
+                                className: 'btn btn-sm buttons-copy',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             },
                             {
                                 extend: 'excel',
                                 text: '<i class="fa fa-file-excel-o"></i> إكسل',
                                 className: 'btn btn-sm buttons-excel',
                                 exportOptions: {
-                                    columns: [0, 1, 2, 3, 4, 5, 6, 7]
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                                 }
                             },
                             {
@@ -323,7 +343,7 @@
                                 text: '<i class="fa fa-print"></i> طباعة',
                                 className: 'btn btn-sm buttons-print',
                                 exportOptions: {
-                                    columns: [0, 1, 2, 3, 4, 5, 6, 7]
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                                 }
                             }
                         ],

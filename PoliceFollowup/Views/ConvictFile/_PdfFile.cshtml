@@ -1,0 +1,512 @@
+﻿@model SharedLayer.Models.ConvictFileDTO
+@* File: Views/Shared/_PdfFile.cshtml *@
+
+<div class="pdf-page" style="width: 900px; background: white; padding: 20px; font-family: Arial; direction: rtl; text-align: right; margin: 0;">
+    <img src="~/Content/images/Header.png" style="width:100%; margin-bottom: 10px;" />
+    <h4 class="text-center p-2" style="color: #81715e; font-size: 20px; margin: 10px 0;">تفاصيل ملف محكوم</h4>
+
+    <!-- بيانات المحكوم الأساسية -->
+    <div class="pdf-section">
+        <div class="section-title">بيانات المحكوم الأساسية</div>
+        <table class="pdf-table">
+            <tr>
+                <td class="label-cell">الاسم الكامل</td>
+                <td class="value-cell">@Model.Name</td>
+                <td class="label-cell">الاسم المستعار</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.FakeName) ? "-" : Model.FakeName)</td>
+            </tr>
+            <tr>
+                <td class="label-cell">الجنس</td>
+                <td class="value-cell">@Model.Gender</td>
+                <td class="label-cell">الجنسية</td>
+                <td class="value-cell">@Model.Nationality</td>
+            </tr>
+            <tr>
+                <td class="label-cell">تاريخ الميلاد</td>
+                <td class="value-cell">
+                    @if (Model.BirthDate != null)
+                    {
+                        @Model.BirthDate.Value.ToString("dd/MM/yyyy")
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+                <td class="label-cell">العمر</td>
+                <td class="value-cell">@(Model.Age.HasValue ? Model.Age.Value + " سنة" : "-")</td>
+            </tr>
+            <tr>
+                <td class="label-cell">المستوى التعليمي</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.EducationalLevel) ? "-" : Model.EducationalLevel)</td>
+                <td class="label-cell">الإعاقة</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.Disability) ? "-" : Model.Disability)</td>
+            </tr>
+            <tr>
+                <td class="label-cell">الحالة الاجتماعية</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.MaritalStatus) ? "-" : Model.MaritalStatus)</td>
+                <td class="label-cell">المهنة</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.Profession) ? "-" : Model.Profession)</td>
+            </tr>
+            <tr>
+                <td class="label-cell">مكان الإقامة</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.Residence) ? "-" : Model.Residence)</td>
+                <td class="label-cell">الرقم الموحد</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.UnifiedNo) ? "-" : Model.UnifiedNo)</td>
+            </tr>
+            <tr>
+                <td class="label-cell">رقم الهوية الإماراتية</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.EmiratesID) ? "-" : Model.EmiratesID)</td>
+                <td class="label-cell">رقم الهاتف</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.Phone) ? "-" : Model.Phone)</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- الملاحظات -->
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <div class="pdf-section">
+            <div class="section-title">الملاحظات</div>
+            <div class="pledge-text">
+                <p>@Model.Notes</p>
+            </div>
+        </div>
+    }
+
+    <!-- معلومات التقرير -->
+    <div class="pdf-section">
+        <div class="section-title">معلومات التقرير</div>
+        <table class="pdf-table">
+            <tr>
+                <td class="label-cell">رقم التقرير</td>
+                <td class="value-cell">@Model.ReportID</td>
+                <td class="label-cell">حالة التقرير</td>
+                <td class="value-cell">
+                    @{
+                        string statusClass = Model.Status == "نشط" ? "status-active" :
+                                             Model.Status == "معلق" ? "status-pending" :
+                                             Model.Status == "ملغي" ? "status-cancel" :
+                                             "status-inactive";
+                    }
+                    <span class="status-badge @statusClass">@Model.Status</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="label-cell">تاريخ الإنشاء</td>
+                <td class="value-cell">@(Model.CreatedDate.HasValue ? Model.CreatedDate.Value.ToString("dd/MM/yyyy HH:mm") : "-")</td>
+                <td class="label-cell">منشئ التقرير</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.CreatedBy) ? "-" : Model.CreatedBy)</td>
+            </tr>
+            @if (!string.IsNullOrWhiteSpace(Model.EditedBy))
+            {
+                <tr>
+                    <td class="label-cell">تاريخ آخر تعديل</td>
+                    <td class="value-cell">@(Model.EditDate.HasValue ? Model.EditDate.Value.ToString("dd/MM/yyyy HH:mm") : "-")</td>
+                    <td class="label-cell">آخر تعديل بواسطة</td>
+                    <td class="value-cell">@Model.EditedBy</td>
+                </tr>
+                if (!string.IsNullOrWhiteSpace(Model.EditNote))
+                {
+                    <tr>
+                        <td class="label-cell" colspan="1">ملاحظات التعديل</td>
+                        <td class="value-cell" colspan="3">@Model.EditNote</td>
+                    </tr>
+                }
+            }
+        </table>
+    </div>
+
+    <!-- PDF Footer for Page 1 -->
+    <div class="pdf-footer">
+        <p><strong>شرطة الشارقة</strong> - نظام إدارة ملفات المحكومين</p>
+        <p>تاريخ الطباعة: @DateTime.Now.ToString("dd/MM/yyyy - HH:mm") | رقم التقرير: @Model.ReportID</p>
+        <p style="font-size: 10px; color: #999;">هذا المستند تم إنشاؤه آلياً من نظام إدارة ملفات المحكومين</p>
+    </div>
+</div>
+
+<!-- PAGE BREAK - Second Page Starts Here -->
+<div class="pdf-page-break" style="page-break-before: always;"></div>
+
+<div class="pdf-page" style="width: 900px; background: white; padding: 20px; font-family: Arial; direction: rtl; text-align: right; margin: 0;">
+    <img src="~/Content/images/Header.png" style="width:100%; margin-bottom: 10px;" />
+    <h4 class="text-center p-2" style="color: #81715e; font-size: 20px; margin: 10px 0;">تفاصيل إجراءات المحكوم - @Model.ReportID</h4>
+
+    @{
+        // Count and collect all procedures
+        var receiveCases = new List<dynamic>();
+        var communityServices = new List<dynamic>();
+        var electronicMonitorings = new List<dynamic>();
+        var communityPledges = new List<dynamic>();
+        var pledgeHandcuffs = new List<dynamic>();
+        var visits = new List<dynamic>();
+        var finalReports = new List<dynamic>();
+        var attachments = new List<dynamic>();
+
+        if (ViewBag.ListReceiveCase != null)
+        {
+            foreach (var item in ViewBag.ListReceiveCase)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    receiveCases.Add(item);
+                }
+            }
+        }
+
+        if (ViewBag.ListCommunityService != null)
+        {
+            foreach (var item in ViewBag.ListCommunityService)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    communityServices.Add(item);
+                }
+            }
+        }
+
+        if (ViewBag.ListElectronicMonitoring != null)
+        {
+            foreach (var item in ViewBag.ListElectronicMonitoring)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    electronicMonitorings.Add(item);
+                }
+            }
+        }
+
+        if (ViewBag.ListCommunityPledge != null)
+        {
+            foreach (var item in ViewBag.ListCommunityPledge)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    communityPledges.Add(item);
+                }
+            }
+        }
+
+        if (ViewBag.ListPledgeHandcuff != null)
+        {
+            foreach (var item in ViewBag.ListPledgeHandcuff)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    pledgeHandcuffs.Add(item);
+                }
+            }
+        }
+
+        if (ViewBag.ListVisit != null)
+        {
+            foreach (var item in ViewBag.ListVisit)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    visits.Add(item);
+                }
+            }
+        }
+
+        if (ViewBag.ListFinalReports != null)
+        {
+            foreach (var item in ViewBag.ListFinalReports)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    finalReports.Add(item);
+                }
+            }
+        }
+
+        if (ViewBag.ListAttachment != null)
+        {
+            foreach (var item in ViewBag.ListAttachment)
+            {
+                if (item.FileNo == Model.ReportID)
+                {
+                    attachments.Add(item);
+                }
+            }
+        }
+    }
+
+    <!-- استقبال حالة -->
+    @if (receiveCases.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">استقبال حالة (@receiveCases.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم التقرير</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">نوع الحالة</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">الحكم أو القرار</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">مصدر الحكم</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in receiveCases)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ReportID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.StatusType</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.Decision</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.JudgmentSource</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- الخدمة المجتمعية -->
+    @if (communityServices.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">الخدمة المجتمعية (@communityServices.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم التقرير</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">نوع التهمة</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم القضية</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in communityServices)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ReportID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.Blame</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CaseNo</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- المراقبة الإلكترونية -->
+    @if (electronicMonitorings.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">المراقبة الإلكترونية (@electronicMonitorings.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم التقرير</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم القضية</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">نوع الحكم</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in electronicMonitorings)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ReportID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CaseNo</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.JudgmentType</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- تعهد الخدمة المجتمعية -->
+    @if (communityPledges.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">تعهد الخدمة المجتمعية (@communityPledges.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم التقرير</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">نوع التهمة</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in communityPledges)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ReportID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.AccusationType</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- تعهد القيد الإلكتروني -->
+    @if (pledgeHandcuffs.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">تعهد القيد الإلكتروني (@pledgeHandcuffs.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم التقرير</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم القضية</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">الحكم الصادر</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in pledgeHandcuffs)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ReportID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CaseNo</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.JudgmentIssued</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- الزيارات -->
+    @if (visits.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">الزيارات (@visits.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم التقرير</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">مكان الزيارة</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الزيارة</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in visits)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ReportID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.VisitPlace</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.VisitDate.ToString("yyyy-MM-dd")</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- التقارير النهائية -->
+    @if (finalReports.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">التقارير النهائية (@finalReports.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم التقرير</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم القضية</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">جهة التنفيذ</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in finalReports)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ReportID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CaseNo</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.ImplementingAuthority</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- المرفقات -->
+    @if (attachments.Any())
+    {
+        <div class="pdf-section">
+            <div class="section-title">المرفقات (@attachments.Count إجراء)</div>
+            <table class="pdf-table" style="font-size: 11px;">
+                <thead>
+                    <tr style="background-color: #f0ebe6;">
+                        <th style="padding: 8px; border: 1px solid #ddd;">رقم المرفق</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">اسم المرفق</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تم الإنشاء بواسطة</th>
+                        <th style="padding: 8px; border: 1px solid #ddd;">تاريخ الإنشاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in attachments)
+                    {
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.AttachmentID</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.AttachmentName</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedBy</td>
+                            <td style="padding: 6px; border: 1px solid #ddd;">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <!-- Summary Section -->
+    <div class="pdf-section">
+        <div class="section-title">إجمالي الإجراءات</div>
+        <table class="pdf-table">
+            <tr style="background-color: #f9f7f5; font-weight: bold;">
+                <td class="label-cell">استقبال حالة</td>
+                <td class="value-cell">@receiveCases.Count إجراء</td>
+                <td class="label-cell">الخدمة المجتمعية</td>
+                <td class="value-cell">@communityServices.Count إجراء</td>
+            </tr>
+            <tr style="background-color: #f9f7f5; font-weight: bold;">
+                <td class="label-cell">المراقبة الإلكترونية</td>
+                <td class="value-cell">@electronicMonitorings.Count إجراء</td>
+                <td class="label-cell">تعهد الخدمة المجتمعية</td>
+                <td class="value-cell">@communityPledges.Count إجراء</td>
+            </tr>
+            <tr style="background-color: #f9f7f5; font-weight: bold;">
+                <td class="label-cell">تعهد القيد الإلكتروني</td>
+                <td class="value-cell">@pledgeHandcuffs.Count إجراء</td>
+                <td class="label-cell">الزيارات</td>
+                <td class="value-cell">@visits.Count إجراء</td>
+            </tr>
+            <tr style="background-color: #f9f7f5; font-weight: bold;">
+                <td class="label-cell">التقارير النهائية</td>
+                <td class="value-cell">@finalReports.Count إجراء</td>
+                <td class="label-cell">المرفقات</td>
+                <td class="value-cell">@attachments.Count إجراء</td>
+            </tr>
+            <tr style="background-color: #81715e; color: white; font-weight: bold;">
+                <td class="label-cell" colspan="3" style="text-align: center; color: white;">إجمالي الإجراءات الكلي</td>
+                <td class="value-cell" style="font-size: 16px; color: white;">
+                    @(receiveCases.Count + communityServices.Count + electronicMonitorings.Count +
+                      communityPledges.Count + pledgeHandcuffs.Count + visits.Count +
+                      finalReports.Count + attachments.Count) إجراء
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- PDF Footer for Page 2 -->
+    <div class="pdf-footer">
+        <p><strong>شرطة الشارقة</strong> - نظام إدارة ملفات المحكومين</p>
+        <p>تاريخ الطباعة: @DateTime.Now.ToString("dd/MM/yyyy - HH:mm") | رقم التقرير: @Model.ReportID</p>
+        <p style="font-size: 10px; color: #999;">هذا المستند تم إنشاؤه آلياً من نظام إدارة ملفات المحكومين - صفحة 2</p>
+    </div>
+</div>

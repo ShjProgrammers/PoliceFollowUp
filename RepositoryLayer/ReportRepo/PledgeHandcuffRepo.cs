@@ -31,6 +31,7 @@ namespace RepositoryLayer.ReportRepo
                     CaseNo = dr["CaseNo"].ToString(),
                     JudgmentIssued = dr["JudgmentIssued"].ToString(),
                     DeviceNo = dr["DeviceNo"].ToString(),
+                    Status = dr["Status"].ToString(),
                     CreatedDate = DateTime.Parse(dr["CreatedDate"].ToString()),
                     CreatedBy = dr["CreatedBy"].ToString(),
 
@@ -53,7 +54,6 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@JudgmentIssued", pledgeHandcuff.JudgmentIssued),
                 new SqlParameter("@DeviceNo", pledgeHandcuff.DeviceNo),
                 new SqlParameter("@NumberOfCharger", pledgeHandcuff.NumberOfCharger?? (object)DBNull.Value),
-                new SqlParameter("@Signature", pledgeHandcuff.Signature ?? (object)DBNull.Value),
                 new SqlParameter("@CreatedBy", pledgeHandcuff.CreatedBy),
                 new SqlParameter("@CreatedDate", pledgeHandcuff.CreatedDate),
                 new SqlParameter("@EditedBy", pledgeHandcuff.EditedBy ??(object) DBNull.Value),
@@ -119,7 +119,6 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@JudgmentIssued", pledgeHandcuff.JudgmentIssued),
                 new SqlParameter("@DeviceNo", pledgeHandcuff.DeviceNo),
                 new SqlParameter("@NumberOfCharger", pledgeHandcuff.NumberOfCharger?? (object)DBNull.Value),
-                new SqlParameter("@Signature", pledgeHandcuff.Signature ?? (object)DBNull.Value),
                 new SqlParameter("@CreatedBy", pledgeHandcuff.CreatedBy),
                 new SqlParameter("@CreatedDate", pledgeHandcuff.CreatedDate),
                 new SqlParameter("@EditedBy", pledgeHandcuff.EditedBy ??(object) DBNull.Value),
@@ -135,5 +134,17 @@ namespace RepositoryLayer.ReportRepo
         }
         #endregion
 
+        #region Sign PledgeHandcuff
+        public async Task SignPledgeHandcuffAsync(PledgeHandcuffDTO pledgeHandcuff)
+        {
+            IDbDataParameter[] parameters =
+            {
+        new SqlParameter("@ReportID", pledgeHandcuff.ReportID),
+        new SqlParameter("@Signature", pledgeHandcuff.Signature)
+    };
+
+            await _helper.ExecuteNonQueryAsync("[dbo].[SP_PledgeHandcuff_Sign]", parameters);
+        }
+        #endregion
     }
 }

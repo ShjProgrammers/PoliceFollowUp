@@ -7,10 +7,14 @@ using System.Web;
 using System.Web.Mvc;
 using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Models;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class ReceiveCaseController : Controller
     {
         #region Repositories and Logs
@@ -20,11 +24,14 @@ namespace PoliceFollowup.Controllers
         readonly DecisionRepo MasterD = new DecisionRepo();
         readonly AuthorityRepo MasterAth = new AuthorityRepo();
         readonly JudgmentSourceRepo MasterJS = new JudgmentSourceRepo();
+                readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
 
         #endregion
 
 
-        # region ReceiveCase : View All reports
+        #region ReceiveCase : View All reports
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public ActionResult ReceiveCaseList()
         {
             return View();
@@ -35,12 +42,36 @@ namespace PoliceFollowup.Controllers
         public async Task<JsonResult> GetListOfReceiveCaseJson()
         {
             var ReceiveCase = await RCRepo.GetListOfReceiveCaseAsync();
-            return Json(ReceiveCase, JsonRequestBehavior.AllowGet);
+
+            var convict = await CFRepo.GetListOfConvictFileAsync();
+
+            // Join the two lists where convict.ReportID = ElectronicMonitoring.FileNo
+            var joinedList = (from em in ReceiveCase
+                              join cf in convict on em.FileNo equals cf.ReportID
+                              select new
+                              {
+                                  // From ElectronicMonitoring
+                                  ReportID = em.ReportID,
+                                  FileNo = em.FileNo,
+                                  StatusType = em.StatusType,
+                                  Decision = em.Decision,
+                                  JudgmentSource = em.JudgmentSource,
+                                  Status = em.Status,
+                                  CreatedDate = em.CreatedDate,
+                                  CreatedBy = em.CreatedBy,
+                                  // From ConvictFile
+                                  Name = cf.Name,
+                                  UnifiedNo = cf.UnifiedNo
+                              }).ToList();
+
+            return Json(joinedList, JsonRequestBehavior.AllowGet);
         }
 
         #endregion
 
         #region ReceiveCase : Update Report
+        [RoleAuthorize("1", "2", "3", "5")]
+
         [HttpGet]
 
         public async Task<ActionResult> UpdateReport(int id)
@@ -67,7 +98,7 @@ namespace PoliceFollowup.Controllers
             ViewBag.AuthorityMaster = await MasterAth.GetListAuthorityAsync();
             ViewBag.JudgmentSourceMaster = await MasterJS.GetListJudgmentSourceAsync();
 
-            model.EditedBy = "مريم سالم الحمادي";
+            model.EditedBy = Session["EmployeeName"].ToString();
             model.EditDate = DateTime.Now;
             model.Status = "تم التعديل";
             model.ApprovedBy = " ";
@@ -111,6 +142,8 @@ namespace PoliceFollowup.Controllers
 
 
         #region ReceiveCase : Details
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public async Task<ActionResult> ReceiveCaseDetails(int id)
         {
             var model = await RCRepo.GetReceiveCaseByIdAsync(id);
@@ -120,19 +153,24 @@ namespace PoliceFollowup.Controllers
                 return RedirectToAction("ReceiveCaseList");
             }
 
+            var convict = await CFRepo.GetConvictFileByIdAsync(model.FileNo);
+            ViewBag.Data = new ConvictFileDTO
+            {
+                ReportID = model.FileNo,
+                UnifiedNo = convict?.UnifiedNo,
+                Name = convict?.Name
+            };
             // تعبئة افتراضية للعرض الأولي في صفحة التفاصيل
             if (model.ApproveDate == null) model.ApproveDate = DateTime.Now;
-            if (string.IsNullOrWhiteSpace(model.ApprovedBy)) model.ApprovedBy = "مريم سالم الحمادي";
+            if (string.IsNullOrWhiteSpace(model.ApprovedBy)) model.ApprovedBy = Session["EmployeeName"].ToString();
 
             return View(model);
         }
 
         #endregion
 
-
-
-
-        #region Visit : Aprove
+        #region ReceiveCase : Aprove
+        [RoleAuthorize("1", "2", "3")]
 
         // ReceiveCaseController.cs
 
@@ -155,7 +193,7 @@ namespace PoliceFollowup.Controllers
                     ReportID = id, // IMPORTANT: Set the ReportID
                     FileNo = existingCase.FileNo,
                     ApproveDate = DateTime.Now,
-                    ApprovedBy = "مريم سالم الحمادي",
+                    ApprovedBy = Session["EmployeeName"].ToString(),
 
                 };
 
@@ -186,7 +224,7 @@ namespace PoliceFollowup.Controllers
                 }
 
                 // Set default values if not provided
-                rc.ApprovedBy = string.IsNullOrWhiteSpace(rc.ApprovedBy) ? "مريم سالم الحمادي" : rc.ApprovedBy;
+                rc.ApprovedBy = string.IsNullOrWhiteSpace(rc.ApprovedBy) ? Session["EmployeeName"].ToString() : rc.ApprovedBy;
                 rc.ApproveDate = rc.ApproveDate ?? DateTime.Now;
 
                 #region Logs
@@ -216,141 +254,5 @@ namespace PoliceFollowup.Controllers
         #endregion
 
 
-        public ActionResult AddCase()
-        {
-            return View();
-        }
-
-
-        public ActionResult RecordsCase()
-        {
-            var records = new List<ReceiveCaseDTO>();
-            records.AddRange(GetRandomRecords(100));  // Adding 20 random records
-
-            return View(records);
-
-        }
-
-        private List<ReceiveCaseDTO> GetRandomRecords(int count)
-        {
-            var rand = new Random();
-            var list = new List<ReceiveCaseDTO>();
-
-            for (int i = 0; i < count; i++)
-            {
-                list.Add(new ReceiveCaseDTO
-                {
-                    ReportID = rand.Next(50000, 100000),
-                    CreatedDate = RandomDay(rand),
-                    StatusType = GetRandomStatusType(rand),
-                    CreatedBy = rand.Next(26000, 27000).ToString(),
-
-                });
-            }
-
-            return list;
-        }
-
-        private string GetRandomStatusType(Random rand)
-        {
-            string[] statusType = {
-        "مراقبة الكترونية",
-        "خدمة مجتمعية", 
-    };
-
-            return statusType[rand.Next(statusType.Length)];
-        }
-          private string GetRandomName(Random rand)
-        {
-            string[] names = {
-        "عبدالله علي ناصر",
-        "أمجد محمد أمجد",
-        "عبدالوهاب علي أحمد",
-        "يوسف سلطان محمد",
-        "خالد عبدالعزيز سالم",
-        "عمر محمود عبدالرحمن",
-        "سالم إبراهيم حسين",
-        "محمد طارق عبدالكريم",
-        "إبراهيم فهد عبدالله",
-        "حسن سعيد علي",
-        "أحمد عبدالرحمن الفضلي",
-        "علي ناصر أحمد",
-        "سعيد راشد سالم",
-        "عبدالله خالد القحطاني",
-        "يوسف جمال العتيبي",
-        "عبدالرحمن فيصل عبدالله",
-        "أحمد حسين يوسف",
-        "علي عبدالله إبراهيم",
-        "طارق زيد عبدالرحمن",
-        "سالم جمعة خالد"
-    };
-
-            return names[rand.Next(names.Length)];
-        }
-
-
-
-        private string GetRandomNationality(Random rand)
-        {
-            string[] nationalities = {
-
-        "الامارات",
-        "السعودية",
-        "عمان",
-        "الكويت",
-        "البحرين",
-        "قطر",
-        "مصر",
-        "الاردن",
-         "العراق",
-        "لبنان",
-        "فلسطين"
-    };
-
-            return nationalities[rand.Next(nationalities.Length)];
-        }
-
-
-        private string GetRandomPhone(Random rand)
-        {
-            // List of allowed prefixes
-            string[] prefixes = { "050", "052", "054", "055" };
-
-            // Select one prefix at random
-            string prefix = prefixes[rand.Next(prefixes.Length)];
-
-            // Generate 7 random digits
-            int randomNumber = rand.Next(1000000, 10000000); // 7 digits
-
-            // Combine prefix and random number
-            return $"{prefix}{randomNumber}";
-        }
-
-        private string GetRandomUnifiendNo(Random rand)
-        {
-            // Start with "784"
-            string prefix = "784";
-
-            // Randomly select a year between 1950 and 2006
-            int year = rand.Next(1950, 2010);
-
-            // Generate a random number with exactly 9 digits
-            int randomNumber = rand.Next(100000000, 1000000000); // 9 digits
-
-            // Combine them into the ID number and ensure year is 4 digits
-            return $"{prefix}{year:D4}{randomNumber:D9}";
-        }
-
-        private DateTime RandomDay(Random rand)
-        {
-            DateTime start = new DateTime(2010, 1, 1);
-            int range = (DateTime.Today - start).Days;
-            return start.AddDays(rand.Next(range));
-        }
-
-        public ActionResult Details()
-        {
-            return View();
-        }
     }
 }

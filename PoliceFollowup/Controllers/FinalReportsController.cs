@@ -1,8 +1,11 @@
 ﻿using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
@@ -10,6 +13,8 @@ using System.Web.Mvc;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class FinalReportsController : Controller
     {
         #region Repositories and Logs
@@ -17,32 +22,60 @@ namespace PoliceFollowup.Controllers
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(ConvictFileController));
         readonly FinalReportsRepo FRRepo = new FinalReportsRepo();
         readonly AuthorityRepo MasterAth = new AuthorityRepo();
+        readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
+        readonly PunishmentTypeRepo MasterPT = new PunishmentTypeRepo();
 
         #endregion
 
         #region Final Reports : View All reports
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public ActionResult FinalReportsList()
         {
             return View();
         }
 
-
         [HttpGet]
         public async Task<JsonResult> GetListOfFinalReportsJson()
         {
             var FinalReports = await FRRepo.GetListOfFinalReportsAsync();
-            return Json(FinalReports, JsonRequestBehavior.AllowGet);
-        }
+            var convict = await CFRepo.GetListOfConvictFileAsync();
 
+            // Join the two lists where convict.ReportID = FinalReports.FileNo
+            var joinedList = (from fr in FinalReports
+                              join cf in convict on fr.FileNo equals cf.ReportID
+                              select new
+                              {
+                                  // From FinalReports
+                                  ReportID = fr.ReportID,
+                                  FileNo = fr.FileNo,
+                                  CaseNo = fr.CaseNo,
+                                  ImplementingAuthority = fr.ImplementingAuthority,
+                                  PunishmentType = fr.PunishmentType,
+                                  FinalStatus = fr.FinalStatus,
+                                  Status = fr.Status,
+                                  CreatedDate = fr.CreatedDate,
+                                  CreatedBy = fr.CreatedBy,
+                                  // From ConvictFile
+                                  Name = cf.Name,
+                                  UnifiedNo = cf.UnifiedNo
+                              }).ToList();
+
+            return Json(joinedList, JsonRequestBehavior.AllowGet);
+        }
         #endregion
 
 
         #region Final Reports : Update Report
+        [RoleAuthorize("1", "2", "3", "5")]
+
         [HttpGet]
 
         public async Task<ActionResult> UpdateReport(int id)
         {
             ViewBag.AuthorityMaster = await MasterAth.GetListAuthorityAsync();
+            ViewBag.MasterPunishmentType = await MasterPT.GetListPunishmentTypeAsync();
+
 
             var FinalReports = await FRRepo.GetFinalReportsByIdAsync(id);
             if (FinalReports == null)
@@ -60,7 +93,6 @@ namespace PoliceFollowup.Controllers
         {
             ViewBag.AuthorityMaster = await MasterAth.GetListAuthorityAsync();
 
-            model.EditedBy = "مريم سالم الحمادي";
             model.EditDate = DateTime.Now;
             model.Status = "تم التعديل";
             model.ApprovedBy = " ";
@@ -104,213 +136,205 @@ namespace PoliceFollowup.Controllers
 
 
         #region Final Reports : Details
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public async Task<ActionResult> FinalReportsDetails(int id)
-        {
-            var model = await FRRepo.GetFinalReportsByIdAsync(id);
-            if (model == null)
-            {
-                TempData["Error"] = "لم يتم العثور على التقرير";
-                return RedirectToAction("FinalReportsList");
-            }
-
-            // تعبئة افتراضية للعرض الأولي في صفحة التفاصيل
-            if (model.ApproveDate == null) model.ApproveDate = DateTime.Now;
-            if (string.IsNullOrWhiteSpace(model.ApprovedBy)) model.ApprovedBy = "مريم سالم الحمادي";
-
-            return View(model);
-        }
-
-        #endregion
-
-        #region Visit : Aprove
-
-        // ReceiveCaseController.cs
-
-        public async Task<ActionResult> Approve(int id)
         {
             try
             {
-                // Properly await the async method
-                var existingCase = await FRRepo.GetFinalReportsByIdAsync(id);
+                var model = await FRRepo.GetFinalReportsByIdAsync(id);
 
-                if (existingCase == null)
+                if (model == null)
                 {
                     TempData["Error"] = "لم يتم العثور على التقرير";
                     return RedirectToAction("FinalReportsList");
                 }
 
-                // Create the approval model with the ReportID
-                var approveModel = new FinalReportsDTO
+                // Get convict information
+                var convict = await CFRepo.GetConvictFileByIdAsync(model.FileNo);
+                ViewBag.Data = new ConvictFileDTO
                 {
-                    ReportID = id, // IMPORTANT: Set the ReportID
-                    FileNo = existingCase.FileNo,
-                    ApproveDate = DateTime.Now,
-                    ApprovedBy = "مريم سالم الحمادي",
-                    ApproveNotes = existingCase.ApproveNotes,// optional prefill
-
-                    Status = "معتمد"
+                    ReportID = model.FileNo,
+                    UnifiedNo = convict?.UnifiedNo,
+                    Name = convict?.Name
                 };
 
-                return View(approveModel);
+                // Check if base64 signature exists in session
+                string base64Key = $"Signature_Base64_{id}";
+                if (Session[base64Key] != null)
+                {
+                    ViewBag.SignatureBase64 = Session[base64Key].ToString();
+                }
+                else if (!string.IsNullOrWhiteSpace(model.Signature))
+                {
+                    // Convert existing signature file to base64 for PDF
+                    try
+                    {
+                        string signaturePath = Server.MapPath(model.Signature);
+                        if (System.IO.File.Exists(signaturePath))
+                        {
+                            byte[] imageBytes = System.IO.File.ReadAllBytes(signaturePath);
+                            string base64String = Convert.ToBase64String(imageBytes);
+                            ViewBag.SignatureBase64 = $"data:image/png;base64,{base64String}";
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error($"Error converting signature to base64 for ReportID: {id}", ex);
+                    }
+                }
+
+                // Set default values for approval section display
+                if (model.ApproveDate == null)
+                {
+                    model.ApproveDate = DateTime.Now;
+                }
+
+                if (string.IsNullOrWhiteSpace(model.ApprovedBy))
+                {
+                    model.ApprovedBy = "مريم سالم الحمادي";
+                }
+
+              
+                Log.Info($"Final Reports Details Loaded Successfully for ReportID: {id}");
+                return View(model);
             }
             catch (Exception ex)
             {
-                log4net.LogicalThreadContext.Properties["Controller"] = "ReceiveCase";
-                log4net.LogicalThreadContext.Properties["Action"] = "Approve";
-                log4net.LogicalThreadContext.Properties["Error"] = ex.Message;
-
-                TempData["Error"] = "حدث خطأ في تحميل البيانات";
+                Log.Error($"Error loading Final Reports Details for ReportID: {id}", ex);
+                TempData["Error"] = "حدث خطأ أثناء تحميل تفاصيل التقرير";
                 return RedirectToAction("FinalReportsList");
             }
         }
+        #endregion
+
+        #region Final Reports : AproveSign
+        [RoleAuthorize("1", "2", "3")]
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> Approve(FinalReportsDTO fr)
+        public async Task<ActionResult> SignAndApprove(int ReportID, string Signature, string Status, string ApproveNotes)
         {
             try
             {
-                // Validate ReportID
-                if (fr.ReportID <= 0)
+                Log.Info($"=== SignAndApprove Started === ReportID: {ReportID}");
+
+                // Get the existing report data
+                var report = await FRRepo.GetFinalReportsByIdAsync(ReportID);
+                if (report == null)
                 {
-                    TempData["Error"] = "رقم التقرير غير صحيح";
-                    return RedirectToAction("FinalReportsDetails", new { id = fr.ReportID });
+                    Log.Info($"Report not found: {ReportID}");
+                    TempData["Error"] = "لم يتم العثور على التقرير.";
+                    return RedirectToAction("FinalReportsList");
                 }
 
-                // Set default values if not provided
-                fr.ApprovedBy = string.IsNullOrWhiteSpace(fr.ApprovedBy) ? "مريم سالم الحمادي" : fr.ApprovedBy;
-                fr.ApproveDate = fr.ApproveDate ?? DateTime.Now;
-                fr.Status = string.IsNullOrWhiteSpace(fr.Status) ? "معتمد" : fr.Status;
+                Log.Info($"Report found - Current Signature: {report.Signature}, Current Status: {report.Status}");
+
+                // Validate Status (REQUIRED)
+                if (string.IsNullOrWhiteSpace(Status))
+                {
+                    Log.Info("Status is missing");
+                    TempData["Error"] = "الرجاء اختيار الحالة.";
+                    return RedirectToAction("FinalReportsDetails", new { id = ReportID });
+                }
+
+                // ========== Handle Signature (OPTIONAL) ==========
+                if (!string.IsNullOrWhiteSpace(Signature) && Signature.StartsWith("data:image/png;base64,"))
+                {
+                    // Signature provided and valid - save it
+                    Log.Info("Signature provided - processing...");
+
+                    try
+                    {
+                        // Extract base64 data
+                        string base64Data = Signature.Replace("data:image/png;base64,", "");
+                        byte[] imageBytes = Convert.FromBase64String(base64Data);
+
+                        // Generate filename and path
+                        string fileName = $"Signature_{ReportID}_{DateTime.Now:yyyyMMddHHmmss}.png";
+                        string folderPath = Server.MapPath("~/Content/Documents/Signatures/");
+                        Log.Info($"Target folder: {folderPath}, Filename: {fileName}");
+
+                        // Create directory if not exists
+                        if (!Directory.Exists(folderPath))
+                        {
+                            Directory.CreateDirectory(folderPath);
+                            Log.Info("Signatures directory created");
+                        }
+
+                        // Save image file
+                        string filePath = Path.Combine(folderPath, fileName);
+                        System.IO.File.WriteAllBytes(filePath, imageBytes);
+                        Log.Info($"Image file saved: {filePath}");
+
+                        // Update signature property
+                        report.Signature = $"~/Content/Documents/Signatures/{fileName}";
+                        Log.Info($"Updated - New Signature: {report.Signature}");
+
+                        // Store base64 in session for PDF
+                        Session[$"Signature_Base64_{ReportID}"] = Signature;
+                        Log.Info("Signature stored in session");
+                    }
+                    catch (Exception sigEx)
+                    {
+                        // Log signature error but continue - signature is optional
+                        Log.Warn($"Signature save failed but continuing: {sigEx.Message}");
+                        report.Signature = null;
+                    }
+                }
+                else
+                {
+                    // No signature provided or invalid format - this is OK (optional)
+                    Log.Info("No signature provided - continuing without signature");
+                    report.Signature = null; // Keep existing signature or set to null
+                }
+
+                // ========== Prepare Complete Model for Single SP Call ==========
+                var completeModel = new FinalReportsDTO
+                {
+                    ReportID = ReportID,
+                    FileNo = report.FileNo,
+                    Signature = report.Signature,           // ✅ التوقيع الجديد (أو null)
+                    Status = Status,                        // ✅ الحالة من الـ dropdown
+                    ApproveDate = DateTime.Now,             // ✅ تاريخ الاعتماد
+                    ApprovedBy = Session["EmployeeName"].ToString(),       // ✅ المعتمد
+                    ApproveNotes = ApproveNotes             // ✅ ملاحظات الاعتماد
+                };
 
                 #region Logs
                 log4net.LogicalThreadContext.Properties["Controller"] = this.ControllerContext.RouteData.Values["controller"];
-                log4net.LogicalThreadContext.Properties["Action"] = this.ControllerContext.RouteData.Values["action"];
-                log4net.LogicalThreadContext.Properties["UserName"] = "HAJER EISA";
-                log4net.LogicalThreadContext.Properties["ReportID"] = fr.ReportID;
+                log4net.LogicalThreadContext.Properties["Action"] = "SignAndApprove";
+                log4net.LogicalThreadContext.Properties["UserName"] = Session["EmployeeName"].ToString();
+                log4net.LogicalThreadContext.Properties["ReportID"] = ReportID;
+                log4net.LogicalThreadContext.Properties["Status"] = Status;
+                log4net.LogicalThreadContext.Properties["HasSignature"] = !string.IsNullOrWhiteSpace(report.Signature);
                 #endregion
 
-                await FRRepo.ApproveFinalReportsAsync(fr);
+                // ========== Single SP Call ==========
+                Log.Info($"Calling SignFinalReportsAsync with Status: {Status}, Signature: {(report.Signature != null ? "Yes" : "No")}");
+                await FRRepo.SignFinalReportsAsync(completeModel);
+                Log.Info("SignFinalReportsAsync completed successfully");
 
-                TempData["Success"] = "تم اعتماد التقرير بنجاح";
+                TempData["Success"] = $"تم التوقيع وتحديث الحالة إلى '{Status}' بنجاح.";
+                Log.Info($"=== SignAndApprove Completed Successfully === ReportID: {ReportID}, Status: {Status}");
+
                 return RedirectToAction("FinalReportsList");
             }
             catch (Exception ex)
             {
+                Log.Error($"=== SignAndApprove Exception === ReportID: {ReportID}", ex);
+                Log.Error($"Exception Message: {ex.Message}");
+                Log.Error($"Stack Trace: {ex.StackTrace}");
+
                 log4net.LogicalThreadContext.Properties["Error"] = ex.Message;
 
-                ModelState.AddModelError("", "حدث خطأ أثناء اعتماد التقرير: " + ex.Message);
-                TempData["Error"] = "حدث خطأ ما أثناء اعتماد التقرير";
-
-                // Return the view with the model to show errors
-                return View(fr);
+                TempData["Error"] = $"حدث خطأ أثناء التوقيع والاعتماد: {ex.Message}";
+                return RedirectToAction("FinalReportsDetails", new { id = ReportID });
             }
         }
-
         #endregion
 
-        public ActionResult AddReport()
-        {
-            return View();
-        }
-
-        public ActionResult RecordsReport()
-        {
-            var records = new List<FinalReportsDTO>();
-            records.AddRange(GetRandomRecords(100));  // Adding 20 random records
-
-            return View(records);
-
-        }
-
-        private List<FinalReportsDTO> GetRandomRecords(int count)
-        {
-            var rand = new Random();
-            var list = new List<FinalReportsDTO>();
-
-            for (int i = 0; i < count; i++)
-            {
-                list.Add(new FinalReportsDTO
-                {
-                    ReportID = rand.Next(50000, 100000),
-                    CreatedDate = RandomDay(rand),
-                
-                    CaseNo = rand.Next(20000, 100000).ToString(),
-                    ImplementingDate = RandomDay(rand),
-                    EndDate = RandomDay(rand),
-                    CreatedBy = rand.Next(26000, 27000).ToString(),
-
-                });
-            }
-
-            return list;
-        }
-
-        private string GetRandomName(Random rand)
-        {
-            string[] names = {
-        "عبدالله علي ناصر",
-        "أمجد محمد أمجد",
-        "عبدالوهاب علي أحمد",
-        "يوسف سلطان محمد",
-        "خالد عبدالعزيز سالم",
-        "عمر محمود عبدالرحمن",
-        "سالم إبراهيم حسين",
-        "محمد طارق عبدالكريم",
-        "إبراهيم فهد عبدالله",
-        "حسن سعيد علي",
-        "أحمد عبدالرحمن الفضلي",
-        "علي ناصر أحمد",
-        "سعيد راشد سالم",
-        "عبدالله خالد القحطاني",
-        "يوسف جمال العتيبي",
-        "عبدالرحمن فيصل عبدالله",
-        "أحمد حسين يوسف",
-        "علي عبدالله إبراهيم",
-        "طارق زيد عبدالرحمن",
-        "سالم جمعة خالد"
-    };
-
-            return names[rand.Next(names.Length)];
-        }
-
-
-
-
-        private DateTime RandomDay(Random rand)
-        {
-            DateTime start = new DateTime(2010, 1, 1);
-            int range = (DateTime.Today - start).Days;
-            return start.AddDays(rand.Next(range));
-        }
-        private string GetRandomUnifiedNo(Random rand)
-        {
-            const string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            const string digits = "0123456789";
-
-            // Generate 6 digits
-            char[] digitChars = new char[6];
-            for (int i = 0; i < 6; i++)
-            {
-                digitChars[i] = digits[rand.Next(digits.Length)];
-            }
-
-            // Generate 3 letters
-            char[] letterChars = new char[3];
-            for (int i = 0; i < 3; i++)
-            {
-                letterChars[i] = letters[rand.Next(letters.Length)];
-            }
-
-            // Combine and shuffle
-            var allChars = digitChars.Concat(letterChars).ToList();
-            allChars = allChars.OrderBy(x => rand.Next()).ToList();
-
-            return new string(allChars.ToArray());
-        }
-
-        public ActionResult Details()
-        {
-            return View();
-        }
+      
+      
     }
 }

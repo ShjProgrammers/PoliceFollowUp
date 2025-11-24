@@ -38,53 +38,54 @@
             box-shadow: 0 5px 20px rgba(129, 113, 94, 0.2);
             position: relative;
         }
+
         .header-actions {
             position: relative;
-            z-index: 10; 
+            z-index: 10;
         }
 
-          
-            .page-header::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                right: -100px;
-                width: 200px;
-                height: 200px;
-                background: rgba(255,255,255,0.1);
-                border-radius: 50%;
-            }
 
-            .page-header::after {
-                content: '';
-                position: absolute;
-                bottom: -50px;
-                left: -50px;
-                width: 150px;
-                height: 150px;
-                background: rgba(255,255,255,0.05);
-                border-radius: 50%;
-            }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
 
-            .page-header h3 {
-                color: #fff !important;
-                margin: 0;
-                font-size: 28px !important;
-                font-weight: 600;
-                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                position: relative;
-                z-index: 1;
-            }
+        .page-header::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: -50px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .page-header h3 {
+            color: #fff !important;
+            margin: 0;
+            font-size: 28px !important;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
 
 
-            .page-header img {
-                position: relative;
-                z-index: 1;
-                width: 45px;
-                background: #f4f1ed;
-                padding: 8px;
-                border-radius: 10px;
-            }
+        .page-header img {
+            position: relative;
+            z-index: 1;
+            width: 45px;
+            background: #f4f1ed;
+            padding: 8px;
+            border-radius: 10px;
+        }
 
         .Subtitle {
             background-color: #81715e0e;
@@ -95,6 +96,7 @@
             margin-bottom: 10px;
             border-right: 4px solid #81715e;
         }
+
         .Subtitle1 {
             color: #81715e;
             padding: 10px;
@@ -152,10 +154,12 @@
             background-color: #29579d;
             color: #fff;
         }
+
         .status-cancel {
             background-color: #ef2828;
             color: #fff;
         }
+
         .status-inprocess {
             background-color: #e0782d;
             color: #fff;
@@ -275,7 +279,7 @@
         }
 
         .info-no {
-            background-color: #dc3545;
+            background-color: #28a745;
             color: #fff;
         }
 
@@ -334,18 +338,25 @@
                             <img src="~/Content/images/writing.png" width="40" />
                             <h3 class="mb-0">تفاصيل استقبال الحالة</h3>
                         </div>
+                      
                         <div class="header-actions d-flex" style="gap: 10px;">
-                            <a href="@Url.Action("UpdateReport", "ReceiveCase", new { id = Model.ReportID })"
-                               class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
-                                <i class="fa fa-edit"></i> تعديل
-                            </a>
-                            @using (Html.BeginForm("ReceiveCaseList", "ReceiveCase", FormMethod.Get, new { @class = "m-0" }))
+                            <button type="button" onclick="exportToPDF()" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1 no-print">
+                                <i class="fas fa-file-pdf"></i> تصدير PDF
+                            </button>
+                            @if (Model.Status != "معتمد" && Model.Status != "ملغي")
                             {
-                                <button type="submit" class="btn btn-light btn-sm d-inline-flex align-items-center gap-1">
-                                    <i class="fa fa-arrow-right"></i> رجوع
-                                </button>
+                                <a href="@Url.Action("UpdateReport", "ReceiveCase", new { id = Model.ReportID })"
+                                   class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
+                                    <i class="fa fa-edit"></i> تعديل
+                                </a>
                             }
-                        </div>
+                                @using (Html.BeginForm("ReceiveCaseList", "ReceiveCase", FormMethod.Get, new { @class = "m-0" }))
+                                {
+                                    <button type="submit" class="btn btn-light btn-sm d-inline-flex align-items-center gap-1">
+                                        <i class="fa fa-arrow-right"></i> رجوع
+                                    </button>
+                                }
+                            </div>
                     </div>
                 </div>
             </div>
@@ -389,7 +400,17 @@
                                 </div>
                             </div>
                         </div>
-
+                        @if (Model.FileNo == ViewBag.Data?.ReportID)
+                        {
+                            <div class="row-detail">
+                                <div class="row">
+                                    <div class="col-sm-3"><label class="control-label">اسم المحكوم</label></div>
+                                    <div class="col-sm-3"><span class="detail-value">@ViewBag.Data.Name</span></div>
+                                    <div class="col-sm-3"><label class="control-label">الرقم الموحد</label></div>
+                                    <div class="col-sm-3"><span class="detail-value">@ViewBag.Data.UnifiedNo</span></div>
+                                </div>
+                            </div>
+                        }
                     </div>
                 </div>
 
@@ -448,31 +469,31 @@
                                     <td>2</td>
                                     <td class="text-right">الجهة المعنية بالتنفيذ</td>
                                     <td>@(Model.Info2 == "نعم" ? Html.Raw("<span class='info-indicator info-yes'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
-                                    <td>@(Model.Info2 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✗</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
+                                    <td>@(Model.Info2 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
                                 </tr>
                                 <tr>
                                     <td>3</td>
                                     <td class="text-right">المدة القانونية بالتنفيذ</td>
                                     <td>@(Model.Info3 == "نعم" ? Html.Raw("<span class='info-indicator info-yes'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
-                                    <td>@(Model.Info3 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✗</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
+                                    <td>@(Model.Info3 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
                                 </tr>
                                 <tr>
                                     <td>4</td>
                                     <td class="text-right">الإجراءات الواجب اتباعها</td>
                                     <td>@(Model.Info4 == "نعم" ? Html.Raw("<span class='info-indicator info-yes'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
-                                    <td>@(Model.Info4 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✗</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
+                                    <td>@(Model.Info4 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
                                 </tr>
                                 <tr>
                                     <td>5</td>
                                     <td class="text-right">العقوبات المترتبة في حال المخالفة</td>
                                     <td>@(Model.Info5 == "نعم" ? Html.Raw("<span class='info-indicator info-yes'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
-                                    <td>@(Model.Info5 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✗</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
+                                    <td>@(Model.Info5 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
                                 </tr>
                                 <tr>
                                     <td>6</td>
                                     <td class="text-right">طريقة التواصل مع جهات التنفيذ</td>
                                     <td>@(Model.Info6 == "نعم" ? Html.Raw("<span class='info-indicator info-yes'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
-                                    <td>@(Model.Info6 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✗</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
+                                    <td>@(Model.Info6 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
                                 </tr>
                                 @if (!string.IsNullOrEmpty(Model.Info7))
                                 {
@@ -480,7 +501,7 @@
                                         <td>7</td>
                                         <td class="text-right">الهدف العام من تطبيق الخدمة المجتمعية</td>
                                         <td>@(Model.Info7 == "نعم" ? Html.Raw("<span class='info-indicator info-yes'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
-                                        <td>@(Model.Info7 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✗</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
+                                        <td>@(Model.Info7 == "لا"  ? Html.Raw("<span class='info-indicator info-no'>✓</span>") : Html.Raw("<span class='info-indicator info-empty'>−</span>"))</td>
                                     </tr>
                                 }
                             </tbody>
@@ -493,160 +514,179 @@
             <div class="col-md-4 right-column">
 
 
-                <!-- اعتماد التقرير -->
-                @if (Model.Status != "معتمد" && Model.Status != "ملغي")
-                {
+                    <!-- اعتماد التقرير -->
+                    @if (Session["RoleId"].ToString() == "1" ||
+                         Session["RoleId"].ToString() == "2" ||
+                         Session["RoleId"].ToString() == "3")
+                    {
+                        if (Model.Status != "معتمد" && Model.Status != "ملغي")
+                        {
+                        <div class="section-container">
+                            <div class="Subtitle1">اعتماد التقرير</div>
+                            <div class="p-2">
+                                @using (Html.BeginForm("Approve", "ReceiveCase", FormMethod.Post, new { @class = "m-0 needs-validation", novalidate = "novalidate", id = "approveForm" }))
+                                {
+                                    @Html.AntiForgeryToken()
+
+                                    <div class="col-sm-7" style="display:none">
+                                        @Html.TextBoxFor(m => m.FileNo, new { @class = "form-control readonly-field", @readonly = "readonly" })
+                                        @Html.TextBoxFor(m => m.ReportID, new { @class = "form-control readonly-field", @readonly = "readonly" })
+                                        @Html.TextBoxFor(m => m.ApprovedBy, new { @class = "form-control", required = "required", placeholder = "اسم المعتمد" })
+                                        @Html.TextBoxFor(m => m.ApproveDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
+                                    </div>
+
+                                    <div class="row-detail p-3">
+                                        <div class="row align-items-center">
+                                            <div class="col-sm-5"><label class="control-label mb-0">الحالة</label></div>
+                                            <div class="col-sm-7">
+                                                @Html.DropDownListFor(m => m.Status,
+                                         new SelectList(new[] {
+                                                        new { Value = "", Text = "يرجى الاختيار" },
+                                                        new { Value = "معتمد", Text = "معتمد" },
+                                                        new { Value = "ملغي", Text = "ملغي" },
+                                                        new { Value = "قيد المراجعة", Text = "قيد المراجعة" }
+                                         }, "Value", "Text", Model.Status),
+                                         new { @class = "form-control", required = "required" })
+                                                @Html.ValidationMessageFor(m => m.Status, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                        <div class="row mt-3">
+                                            <div class="col-sm-5"><label class="control-label mb-0">ملاحظات الاعتماد</label></div>
+                                            <div class="col-sm-7">
+                                                @Html.TextAreaFor(m => m.ApproveNotes, new { @class = "form-control", rows = 3, placeholder = "أضف ملاحظات الاعتماد هنا..." })
+                                                @Html.ValidationMessageFor(m => m.ApproveNotes, "", new { @class = "text-danger" })
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between p-2">
+                                        <div>
+                                            <button type="submit" class="btn btn-sm" style="background-color: #d4e6be; color: #4d6528; font-weight: bold ">
+                                                <i class="fas fa-check ml-1"></i> اعتماد
+                                            </button>
+                                            <a href="@Url.Action("ReceiveCaseList", "ReceiveCase")" class="btn btn-sm btn-secondary ">إلغاء</a>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        }
+                        else
+                        {
+                        <div class="section-container">
+                            <div class="Subtitle">اعتماد التقرير</div>
+                            <div class="p-2">
+                                <div class="alert alert-success mb-0">
+                                    تم اتخاذ اجراء على هذا التقرير. تظهر البيانات  ضمن "اعتماد التقرير" أدناه.
+                                </div>
+                            </div>
+                        </div>
+                        }
+                    }
+                    <!-- متابعة التقرير -->
                     <div class="section-container">
-                        <div class="Subtitle1">اعتماد التقرير</div>
+                        <div class="Subtitle">متابعة التقرير</div>
                         <div class="p-2">
-                            @using (Html.BeginForm("Approve", "ReceiveCase", FormMethod.Post, new { @class = "m-0 needs-validation", novalidate = "novalidate", id = "approveForm" }))
+                            <!-- تحرير التقرير -->
+                            <div class="row">
+                                <div class="col-sm-12 p-3 fw-bold" style="background-color:#e9f0f5">
+                                    <i class="fas fa-file" style="margin-left:5px; color:#5e9cce;"></i>
+                                    تحرير التقرير
+                                </div>
+                            </div>
+                            <div class="row-detail">
+                                <div class="row">
+                                    <div class="col-sm-5"><label class="control-label">تاريخ الإنشاء</label></div>
+                                    <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.CreatedDate)</span></div>
+                                </div>
+                            </div>
+                            <div class="row-detail">
+                                <div class="row">
+                                    <div class="col-sm-5"><label class="control-label">منشئ التقرير</label></div>
+                                    <div class="col-sm-7"><span class="detail-value">@Model.CreatedBy</span></div>
+                                </div>
+                            </div>
+
+                            <!-- تعديل التقرير -->
+                            @if (!string.IsNullOrWhiteSpace(Model.EditedBy))
                             {
-                                @Html.AntiForgeryToken()
-
-                                <div class="col-sm-7" style="display:none">
-                                    @Html.TextBoxFor(m => m.FileNo, new { @class = "form-control readonly-field", @readonly = "readonly" })
-                                    @Html.TextBoxFor(m => m.ReportID, new { @class = "form-control readonly-field", @readonly = "readonly" })
-                                    @Html.TextBoxFor(m => m.ApprovedBy, new { @class = "form-control", required = "required", placeholder = "اسم المعتمد" })
-                                    @Html.TextBoxFor(m => m.ApproveDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
-                                </div>
-
-                                <div class="row-detail p-3">
-                                    <div class="row align-items-center">
-                                        <div class="col-sm-5"><label class="control-label mb-0">الحالة</label></div>
-                                        <div class="col-sm-7">
-                                            @Html.DropDownListFor(m => m.Status,
-                                                new SelectList(new[] {
-                                                    new { Value = "", Text = "يرجى الاختيار" },
-                                                    new { Value = "معتمد", Text = "معتمد" },
-                                                    new { Value = "ملغي", Text = "ملغي" },
-                                                    new { Value = "قيد المراجعة", Text = "قيد المراجعة" }
-                                                }, "Value", "Text", Model.Status),
-                                                new { @class = "form-control", required = "required" })
-                                            @Html.ValidationMessageFor(m => m.Status, "", new { @class = "text-danger" })
-                                        </div>
-                                    </div>
-                                    <div class="row mt-3">
-                                        <div class="col-sm-5"><label class="control-label mb-0">ملاحظات الاعتماد</label></div>
-                                        <div class="col-sm-7">
-                                            @Html.TextAreaFor(m => m.ApproveNotes, new { @class = "form-control", rows = 3, placeholder = "أضف ملاحظات الاعتماد هنا..." })
-                                            @Html.ValidationMessageFor(m => m.ApproveNotes, "", new { @class = "text-danger" })
-                                        </div>
+                                <div class="row">
+                                    <div class="col-sm-12 p-3 fw-bold" style="background-color:#f9f7e7">
+                                        <i class="fas fa-edit" style="margin-left:5px; color:#d4a017;"></i>
+                                        تعديل التقرير
                                     </div>
                                 </div>
-
-                                <div class="d-flex justify-content-between p-2">
-                                    <div>
-                                        <button type="submit" class="btn btn-sm" style="background-color: #d4e6be; color: #4d6528; font-weight: bold ">
-                                            <i class="fas fa-check ml-1"></i> اعتماد
-                                        </button>
-                                        <a href="@Url.Action("ReceiveCaseList", "ReceiveCase")" class="btn btn-sm btn-secondary ">إلغاء</a>
+                                <div class="row-detail">
+                                    <div class="row">
+                                        <div class="col-sm-5"><label class="control-label">آخر تعديل بواسطة</label></div>
+                                        <div class="col-sm-7"><span class="detail-value">@Model.EditedBy</span></div>
+                                    </div>
+                                </div>
+                                <div class="row-detail">
+                                    <div class="row">
+                                        <div class="col-sm-5"><label class="control-label">تاريخ التعديل</label></div>
+                                        <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.EditDate)</span></div>
+                                    </div>
+                                </div>
+                                <div class="row-detail">
+                                    <div class="row">
+                                        <div class="col-sm-5"><label class="control-label">ملاحظات التعديل</label></div>
+                                        <div class="col-sm-7"><span class="detail-value">@Model.EditNote</span></div>
+                                    </div>
+                                </div>
+                            }
+                            <!-- اعتماد التقرير -->
+                            @if (Model.Status == "معتمد" || Model.Status == "ملغي")
+                            {
+                                <div class="row">
+                                    <div class="col-sm-12 p-3 fw-bold" style="background-color:#f5fbed">
+                                        <i class="fas fa-check-circle" style="margin-left:5px; color:#6ba644;"></i>
+                                        اعتماد التقرير
+                                    </div>
+                                </div>
+                                <div class="row-detail">
+                                    <div class="row">
+                                        <div class="col-sm-5"><label class="control-label">المعتمد</label></div>
+                                        <div class="col-sm-7"><span class="detail-value">@Model.ApprovedBy</span></div>
+                                    </div>
+                                </div>
+                                <div class="row-detail">
+                                    <div class="row">
+                                        <div class="col-sm-5"><label class="control-label">تاريخ الاعتماد</label></div>
+                                        <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.ApproveDate)</span></div>
+                                    </div>
+                                </div>
+                                <div class="row-detail">
+                                    <div class="row">
+                                        <div class="col-sm-5"><label class="control-label">حالة التقرير</label></div>
+                                        <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.Status)</span></div>
+                                    </div>
+                                </div>
+                                <div class="row-detail">
+                                    <div class="row">
+                                        <div class="col-sm-5"><label class="control-label">ملاحظات الاعتماد</label></div>
+                                        <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.ApproveNotes)</span></div>
                                     </div>
                                 </div>
                             }
                         </div>
                     </div>
-                }
-                else
-                {
-                    <div class="section-container">
-                        <div class="Subtitle">اعتماد التقرير</div>
-                        <div class="p-2">
-                            <div class="alert alert-success mb-0">
-                                تم اعتماد التقرير. تظهر بيانات الاعتماد ضمن "متابعة التقرير" أدناه.
-                            </div>
-                        </div>
-                    </div>
-                }
-
-                <!-- متابعة التقرير -->
-                <div class="section-container">
-                    <div class="Subtitle">متابعة التقرير</div>
-                    <div class="p-2">
-                        <!-- تحرير التقرير -->
-                        <div class="row">
-                            <div class="col-sm-12 p-3 fw-bold" style="background-color:#e9f0f5">
-                                <i class="fas fa-file" style="margin-left:5px; color:#5e9cce;"></i>
-                                تحرير التقرير
-                            </div>
-                        </div>
-                        <div class="row-detail">
-                            <div class="row">
-                                <div class="col-sm-5"><label class="control-label">تاريخ الإنشاء</label></div>
-                                <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.CreatedDate)</span></div>
-                            </div>
-                        </div>
-                        <div class="row-detail">
-                            <div class="row">
-                                <div class="col-sm-5"><label class="control-label">منشئ التقرير</label></div>
-                                <div class="col-sm-7"><span class="detail-value">@Model.CreatedBy</span></div>
-                            </div>
-                        </div>
-
-                        <!-- تعديل التقرير -->
-                        @if (!string.IsNullOrWhiteSpace(Model.EditedBy))
-                        {
-                            <div class="row">
-                                <div class="col-sm-12 p-3 fw-bold" style="background-color:#f9f7e7">
-                                    <i class="fas fa-edit" style="margin-left:5px; color:#d4a017;"></i>
-                                    تعديل التقرير
-                                </div>
-                            </div>
-                            <div class="row-detail">
-                                <div class="row">
-                                    <div class="col-sm-5"><label class="control-label">آخر تعديل بواسطة</label></div>
-                                    <div class="col-sm-7"><span class="detail-value">@Model.EditedBy</span></div>
-                                </div>
-                            </div>
-                            <div class="row-detail">
-                                <div class="row">
-                                    <div class="col-sm-5"><label class="control-label">تاريخ التعديل</label></div>
-                                    <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.EditDate)</span></div>
-                                </div>
-                            </div>
-                            <div class="row-detail">
-                                <div class="row">
-                                    <div class="col-sm-5"><label class="control-label">ملاحظات التعديل</label></div>
-                                    <div class="col-sm-7"><span class="detail-value">@Model.EditNote</span></div>
-                                </div>
-                            </div>
-                        }
-                        <!-- اعتماد التقرير -->
-                        @if (Model.Status == "معتمد" || Model.Status == "ملغي")
-                        {
-                            <div class="row">
-                                <div class="col-sm-12 p-3 fw-bold" style="background-color:#f5fbed">
-                                    <i class="fas fa-check-circle" style="margin-left:5px; color:#6ba644;"></i>
-                                    اعتماد التقرير
-                                </div>
-                            </div>
-                            <div class="row-detail">
-                                <div class="row">
-                                    <div class="col-sm-5"><label class="control-label">المعتمد</label></div>
-                                    <div class="col-sm-7"><span class="detail-value">@Model.ApprovedBy</span></div>
-                                </div>
-                            </div>
-                            <div class="row-detail">
-                                <div class="row">
-                                    <div class="col-sm-5"><label class="control-label">تاريخ الاعتماد</label></div>
-                                    <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.ApproveDate)</span></div>
-                                </div>
-                            </div>
-                            <div class="row-detail">
-                                <div class="row">
-                                    <div class="col-sm-5"><label class="control-label">ملاحظات الاعتماد</label></div>
-                                    <div class="col-sm-7"><span class="detail-value">@Html.DisplayFor(m => m.ApproveNotes)</span></div>
-                                </div>
-                            </div>
-                        }
-                    </div>
                 </div>
-            </div>
-        </div>
         </div>
     </div>
+    <div id="pdfContainer" style="display:none; position: absolute; left: -9999px;">
+        <div id="pdfContent">
+            @Html.Partial("_PdfFile", Model)
+        </div>
+    </div>
+</div>
+<input type="hidden" id="reportId" value="@Model.ReportID" />
 
 @section Scripts {
+    <script src="~/Scripts/JsScript/ReceiveCasePDF.js"></script>
+
     <script>
+
         $(document).ready(function () {
             $('.section-container').hover(
                 function () { $(this).css('box-shadow', '0 4px 8px rgba(129, 113, 94, 0.1)'); },

@@ -60,6 +60,7 @@
                 <tr style="background-color: #e0dad1; color: #221f1c;">
                     <th> @Html.DisplayNameFor(model => model.NationalityId)</th>
                     <th> @Html.DisplayNameFor(model => model.NationalityName)</th>
+                    <th> حذف</th>
                 </tr>
             </thead>
         </table>
@@ -102,6 +103,20 @@
                         columns: [
                             { data: "NationalityId", width: "30%" }, // Adjusted column width
                             { data: "NationalityName", width: "50%" },
+                            {
+                                data: "NationalityId",
+                                render: function (data, type, row) {
+                                    return `
+                    <a href="/Master/DeleteNationality/${data}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('هل انت متأكد من الحذف؟');">
+                       <i class="fa fa-trash"></i>
+                    </a>`;
+                                },
+                                orderable: false,
+                                searchable: false,
+                                width: "30%"
+                            }
 
                         ],
                         order: [[0, 'desc']], // Sorting by ActionTypeId in descending order
@@ -146,4 +161,3 @@
         });
     </script>
 }
-

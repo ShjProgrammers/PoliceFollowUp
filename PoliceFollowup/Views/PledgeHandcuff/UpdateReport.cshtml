@@ -254,13 +254,7 @@
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-md-4">
-                    <label class="control-label">التوقيع</label>
-                    @Html.TextBoxFor(model => model.Signature, new { @class = "form-control" })
-                </div>
-            </div>
-
+          
             <!-- Hidden fields -->
             <div style="display:none">
                 @Html.EditorFor(model => model.CreatedDate)

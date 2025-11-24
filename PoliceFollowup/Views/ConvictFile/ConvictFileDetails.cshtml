@@ -4,6 +4,7 @@
     ViewBag.Title = "تفاصيل ملف محكوم";
 }
 <head>
+
     <script src="~/Scripts/jquery-3.7.1.min.js"></script>
     <script src="~/Scripts/jquery.validate.min.js"></script>
     <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
@@ -14,6 +15,8 @@
     <link href="~/Content/CSSFiles/HomeStyle.css" rel="stylesheet" />
     <script src="~/Scripts/bootstrap.min.js"></script>
     <script src="~/Scripts/collapseToggle.js"></script>
+    <link href="~/Content/CSSFiles/ConvictFilePDF.css" rel="stylesheet" />
+
     <style>
         * {
             text-align: right;
@@ -141,23 +144,61 @@
         .btn-attachment {
             background: linear-gradient(135deg, #81715e 0%, #ab9e8f 100%);
             color: white !important;
-            font-size: 12px;
-            padding: 8px 16px;
-            border-radius: 20px;
+            font-size: 14px;
+            padding: 10px;
+            border-radius: 50%;
             border: none;
             transition: all 0.3s;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
             text-decoration: none;
+            box-shadow: 0 2px 8px rgba(129, 113, 94, 0.3);
+            margin: 0 auto; /* توسيط أفقي */
+            vertical-align: middle; /* محاذاة عمودية */
         }
 
             .btn-attachment:hover {
                 background: linear-gradient(135deg, #6d5f50 0%, #9a8d7e 100%);
-                box-shadow: 0 3px 10px rgba(129, 113, 94, 0.3);
-                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(129, 113, 94, 0.5);
+                transform: translateY(-2px) scale(1.1);
                 color: white !important;
                 text-decoration: none;
             }
 
+            .btn-attachment i {
+                font-size: 16px;
+            }
+
+        /* Attachment button with text */
+        .btn-attachment-with-text {
+            background: linear-gradient(135deg, #81715e 0%, #ab9e8f 100%);
+            color: white !important;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            box-shadow: 0 2px 6px rgba(129, 113, 94, 0.3);
+        }
+
+            .btn-attachment-with-text:hover {
+                background: linear-gradient(135deg, #6d5f50 0%, #9a8d7e 100%);
+                box-shadow: 0 4px 10px rgba(129, 113, 94, 0.4);
+                transform: translateY(-2px);
+                color: white !important;
+                text-decoration: none;
+            }
+
+            .btn-attachment-with-text i {
+                font-size: 14px;
+            }
         /* Action Buttons */
         .action-buttons {
             margin-top: 30px;
@@ -271,12 +312,13 @@
                 font-size: 14px;
             }
         }
+
         .Subheadtitle {
             background: linear-gradient(135deg, #f8f6f4 0%, #f0ebe6 100%);
             border-left: 4px solid #81715e;
             margin: 15px 0;
             transition: all 0.3s ease;
-            padding:10px;
+            padding: 10px;
         }
 
             .Subheadtitle:hover {
@@ -288,6 +330,62 @@
             align-items: center;
             justify-content: space-between;
         }
+        /* حجم A4 عند 96dpi تقريباً: 794×1123px */
+        #pdfContent.pdf-page {
+            width: 794px !important;
+            max-width: 794px !important;
+            background: #fff !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            direction: rtl;
+        }
+
+            /* ألغِ أي سكرول داخل عناصر المحتوى */
+            #pdfContent.pdf-page,
+            #pdfContent.pdf-page * {
+                overflow: visible !important;
+                box-shadow: none !important;
+            }
+
+                /* الجريد/الحاويات */
+                #pdfContent.pdf-page .container,
+                #pdfContent.pdf-page .container-fluid {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                }
+
+                /* الجداول: امنع اتساع الأعمدة والتفاف النص */
+                #pdfContent.pdf-page table {
+                    table-layout: fixed !important;
+                    width: 100% !important;
+                    border-collapse: collapse !important;
+                    word-break: break-word !important;
+                    white-space: normal !important;
+                }
+
+                /* الصور */
+                #pdfContent.pdf-page img {
+                    max-width: 100% !important;
+                    height: auto !important;
+                }
+
+                /* ألغِ المؤثرات التي تكسر اللقطة */
+                #pdfContent.pdf-page .page-header,
+                #pdfContent.pdf-page .Subheadtitle,
+                #pdfContent.pdf-page .modern-card {
+                    background-image: none !important;
+                }
+
+                /* لو عندك تبويبات/collapse مخفية، اجعلها ظاهرة في نسخة PDF فقط إن لزم */
+                #pdfContent.pdf-page .tab-pane,
+                #pdfContent.pdf-page .collapse {
+                    display: block !important;
+                    height: auto !important;
+                    visibility: visible !important;
+                }
+
     </style>
 </head>
 
@@ -316,6 +414,10 @@
                                            FormMethod.Get,
                                            new { @class = "m-0" }))
                     {
+                        <button type="button" onclick="exportConvictFilePDF()" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1 no-print">
+                            <i class="fa fa-file-pdf-o"></i> تصدير PDF
+                        </button>
+
                         <button type="submit" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
                             <i class="fa fa-edit ms-1"></i> تعديل
                         </button>
@@ -466,8 +568,9 @@
                                     <span class="detail-value">
                                         @if (!string.IsNullOrWhiteSpace(Model.Attachments))
                                         {
-                                            <a href="@Url.Content(Model.Attachments)" target="_blank" class="btn-attachment">
-                                                <i class="fa fa-paperclip"></i> عرض المرفق
+                                            <a href="@Url.Content(Model.Attachments)" target="_blank" class="btn-attachment-with-text">
+                                                <i class="fa fa-paperclip"></i>
+                                                <span>عرض المرفق</span>
                                             </a>
                                         }
                                         else
@@ -604,7 +707,7 @@
                                         <th class="col-md-3" style="background-color:#faf8f6;">الحكم أو القرار الصادر</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">مصدر الحكم</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">تاريخ الإنشاء</th>
-                                        <th class="col-md-1" style="background-color:#faf8f6;">التفاصيل</th>
+                                        <th class="col-md-1" style="background-color:#faf8f6;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -618,14 +721,23 @@
                                                 <td class="col-md-3">@item.Decision</td>
                                                 <td class="col-md-2">@item.JudgmentSource</td>
                                                 <td class="col-md-2">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
+
                                                 <td class="col-md-1">
-                                                    <a href="@Url.Action("ReceiveCaseDetails", "ReceiveCase", new { id = item.ReportID })"
-                                                       target="_blank"
-                                                       title="عرض التفاصيل">
-                                                        <img src="~/Content/images/View.png"
-                                                             alt="عرض"
-                                                             style="width: 20px; height: 20px; cursor: pointer;" />
-                                                    </a>
+                                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                                        <a href="@Url.Action("ReceiveCaseDetails", "ReceiveCase", new { id = item.ReportID })"
+                                                           target="_blank"
+                                                           title="عرض التفاصيل">
+                                                            <img src="~/Content/images/View.png"
+                                                                 alt="عرض"
+                                                                 style="width: 20px; height: 20px; cursor: pointer;" />
+                                                        </a>
+                                                        <a href="javascript:void(0);"
+                                                           onclick="exportPartialViewToPDF('@Url.Action("ReceiveCaseDetails", "ReceiveCase", new { id = item.ReportID })', @item.ReportID)"
+                                                           title="تصدير PDF">
+                                                            <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 18px; cursor: pointer;"></i>
+                                                        </a>
+
+                                                    </div>
                                                 </td>
                                             </tr>
                                         }
@@ -683,7 +795,7 @@
                                         <th class="col-md-3" style="background-color:#faf8f6;">نوع التهمة</th>
                                         <th class="col-md-3" style="background-color:#faf8f6;">رقم القضية</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">تاريخ الإنشاء</th>
-                                        <th class="col-md-1" style="background-color:#faf8f6;">التفاصيل</th>
+                                        <th class="col-md-1" style="background-color:#faf8f6;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -697,13 +809,21 @@
                                                 <td class="col-md-3">@item.CaseNo</td>
                                                 <td class="col-md-2">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
                                                 <td class="col-md-1">
-                                                    <a href="@Url.Action("CommunityServiceDetails", "CommunityService", new { id = item.ReportID })"
-                                                       target="_blank"
-                                                       title="عرض التفاصيل">
-                                                        <img src="~/Content/images/View.png"
-                                                             alt="عرض"
-                                                             style="width: 20px; height: 20px; cursor: pointer;" />
-                                                    </a>
+                                                    <div style="display: flex; gap: 10px; align-items: center;">
+
+                                                        <a href="@Url.Action("CommunityServiceDetails", "CommunityService", new { id = item.ReportID })"
+                                                           target="_blank"
+                                                           title="عرض التفاصيل">
+                                                            <img src="~/Content/images/View.png"
+                                                                 alt="عرض"
+                                                                 style="width: 20px; height: 20px; cursor: pointer;" />
+                                                        </a>
+                                                        <a href="javascript:void(0);"
+                                                           onclick="exportPartialViewToPDF('@Url.Action("CommunityServiceDetails", "CommunityService", new { id = item.ReportID })', @item.ReportID)"
+                                                           title="تصدير PDF">
+                                                            <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 18px; cursor: pointer;"></i>
+                                                        </a>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         }
@@ -760,7 +880,7 @@
                                         <th class="col-md-3" style="background-color:#faf8f6;">رقم القضية</th>
                                         <th class="col-md-3" style="background-color:#faf8f6;">نوع الحكم</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">تاريخ الإنشاء</th>
-                                        <th class="col-md-1" style="background-color:#faf8f6;">التفاصيل</th>
+                                        <th class="col-md-1" style="background-color:#faf8f6;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -774,13 +894,21 @@
                                                 <td class="col-md-3">@item.JudgmentType</td>
                                                 <td class="col-md-2">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
                                                 <td class="col-md-1">
-                                                    <a href="@Url.Action("ElectronicMonitoringDetails", "ElectronicMonitoring", new { id = item.ReportID })"
-                                                       target="_blank"
-                                                       title="عرض التفاصيل">
-                                                        <img src="~/Content/images/View.png"
-                                                             alt="عرض"
-                                                             style="width: 20px; height: 20px; cursor: pointer;" />
-                                                    </a>
+                                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                                        <a href="@Url.Action("ElectronicMonitoringDetails", "ElectronicMonitoring", new { id = item.ReportID })"
+                                                           target="_blank"
+                                                           title="عرض التفاصيل">
+                                                            <img src="~/Content/images/View.png"
+                                                                 alt="عرض"
+                                                                 style="width: 20px; height: 20px; cursor: pointer;" />
+                                                        </a>
+                                                        <a href="javascript:void(0);"
+                                                           onclick="exportPartialViewToPDF('@Url.Action("ElectronicMonitoringDetails", "ElectronicMonitoring", new { id = item.ReportID })', @item.ReportID)"
+                                                           title="تصدير PDF">
+                                                            <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 18px; cursor: pointer;"></i>
+                                                        </a>
+
+                                                    </div>
                                                 </td>
                                             </tr>
                                         }
@@ -836,7 +964,7 @@
                                         <th class="col-md-1" style="background-color:#faf8f6;">رقم التقرير</th>
                                         <th class="col-md-4" style="background-color:#faf8f6;">نوع التهمة</th>
                                         <th class="col-md-3" style="background-color:#faf8f6;">تاريخ الإنشاء</th>
-                                        <th class="col-md-1" style="background-color:#faf8f6;">التفاصيل</th>
+                                        <th class="col-md-1" style="background-color:#faf8f6;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -849,13 +977,21 @@
                                                 <td class="col-md-4">@item.AccusationType</td>
                                                 <td class="col-md-3">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
                                                 <td class="col-md-1">
-                                                    <a href="@Url.Action("CommunityPledgeDetails", "CommunityServicePledge", new { id = item.ReportID })"
-                                                       target="_blank"
-                                                       title="عرض التفاصيل">
-                                                        <img src="~/Content/images/View.png"
-                                                             alt="عرض"
-                                                             style="width: 20px; height: 20px; cursor: pointer;" />
-                                                    </a>
+                                                    <div style="display: flex; gap: 10px; align-items: center;">
+
+                                                        <a href="@Url.Action("CommunityPledgeDetails", "CommunityServicePledge", new { id = item.ReportID })"
+                                                           target="_blank"
+                                                           title="عرض التفاصيل">
+                                                            <img src="~/Content/images/View.png"
+                                                                 alt="عرض"
+                                                                 style="width: 20px; height: 20px; cursor: pointer;" />
+                                                        </a>
+                                                        <a href="javascript:void(0);"
+                                                           onclick="exportPartialViewToPDF('@Url.Action("CommunityPledgeDetails", "CommunityServicePledge", new { id = item.ReportID })', @item.ReportID)"
+                                                           title="تصدير PDF">
+                                                            <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 18px; cursor: pointer;"></i>
+                                                        </a>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         }
@@ -914,7 +1050,7 @@
                                         <th class="col-md-2" style="background-color:#faf8f6;">رقم القضية</th>
                                         <th class="col-md-4" style="background-color:#faf8f6;">الحكم الصادر</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">تاريخ الإنشاء</th>
-                                        <th class="col-md-1" style="background-color:#faf8f6;">التفاصيل</th>
+                                        <th class="col-md-1" style="background-color:#faf8f6;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -928,13 +1064,21 @@
                                                 <td class="col-md-4">@item.JudgmentIssued</td>
                                                 <td class="col-md-2">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
                                                 <td class="col-md-1">
-                                                    <a href="@Url.Action("PledgeHandcuffDetails", "PledgeHandcuff", new { id = item.ReportID })"
-                                                       target="_blank"
-                                                       title="عرض التفاصيل">
-                                                        <img src="~/Content/images/View.png"
-                                                             alt="عرض"
-                                                             style="width: 20px; height: 20px; cursor: pointer;" />
-                                                    </a>
+                                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                                        <a href="@Url.Action("PledgeHandcuffDetails", "PledgeHandcuff", new { id = item.ReportID })"
+                                                           target="_blank"
+                                                           title="عرض التفاصيل">
+                                                            <img src="~/Content/images/View.png"
+                                                                 alt="عرض"
+                                                                 style="width: 20px; height: 20px; cursor: pointer;" />
+                                                        </a>
+
+                                                        <a href="javascript:void(0);"
+                                                           onclick="exportPartialViewToPDF('@Url.Action("PledgeHandcuffDetails", "PledgeHandcuff", new { id = item.ReportID })', @item.ReportID)"
+                                                           title="تصدير PDF">
+                                                            <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 18px; cursor: pointer;"></i>
+                                                        </a>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         }
@@ -992,7 +1136,7 @@
                                         <th class="col-md-4" style="background-color:#faf8f6;">مكان الزيارة</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">تاريخ الزيارة</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">تاريخ الإنشاء</th>
-                                        <th class="col-md-1" style="background-color:#faf8f6;">التفاصيل</th>
+                                        <th class="col-md-1" style="background-color:#faf8f6;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1006,13 +1150,21 @@
                                                 <td class="col-md-2">@item.VisitDate.ToString("yyyy-MM-dd")</td>
                                                 <td class="col-md-2">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
                                                 <td class="col-md-1">
-                                                    <a href="@Url.Action("VisitDetails", "Visit", new { id = item.ReportID })"
-                                                       target="_blank"
-                                                       title="عرض التفاصيل">
-                                                        <img src="~/Content/images/View.png"
-                                                             alt="عرض"
-                                                             style="width: 20px; height: 20px; cursor: pointer;" />
-                                                    </a>
+                                                    <div style="display: flex; gap: 10px; align-items: center;">
+
+                                                        <a href="@Url.Action("VisitDetails", "Visit", new { id = item.ReportID })"
+                                                           target="_blank"
+                                                           title="عرض التفاصيل">
+                                                            <img src="~/Content/images/View.png"
+                                                                 alt="عرض"
+                                                                 style="width: 20px; height: 20px; cursor: pointer;" />
+                                                        </a>
+                                                        <a href="javascript:void(0);"
+                                                           onclick="exportPartialViewToPDF('@Url.Action("VisitDetails", "Visit", new { id = item.ReportID })', @item.ReportID)"
+                                                           title="تصدير PDF">
+                                                            <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 18px; cursor: pointer;"></i>
+                                                        </a>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         }
@@ -1070,7 +1222,7 @@
                                         <th class="col-md-2" style="background-color:#faf8f6;">رقم القضية</th>
                                         <th class="col-md-4" style="background-color:#faf8f6;">جهة التنفيذ</th>
                                         <th class="col-md-2" style="background-color:#faf8f6;">تاريخ الإنشاء</th>
-                                        <th class="col-md-1" style="background-color:#faf8f6;">التفاصيل</th>
+                                        <th class="col-md-1" style="background-color:#faf8f6;"></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1084,14 +1236,22 @@
                                                 <td class="col-md-4">@item.ImplementingAuthority</td>
                                                 <td class="col-md-2">@item.CreatedDate.ToString("yyyy-MM-dd")</td>
                                                 <td class="col-md-1">
-                                                    <a href="@Url.Action("FinalReportsDetails", "FinalReports", new { id = item.ReportID })"
-                                                       target="_blank"
-                                                       title="عرض التفاصيل">
-                                                        <img src="~/Content/images/View.png"
-                                                             alt="عرض"
-                                                             style="width: 20px; height: 20px; cursor: pointer;" />
-                                                    </a>
+                                                    <div style="display: flex; gap: 10px; align-items: center;">
+                                                        <a href="@Url.Action("FinalReportsDetails", "FinalReports", new { id = item.ReportID })"
+                                                           target="_blank"
+                                                           title="عرض التفاصيل">
+                                                            <img src="~/Content/images/View.png"
+                                                                 alt="عرض"
+                                                                 style="width: 20px; height: 20px; cursor: pointer;" />
+                                                        </a>
+                                                        <a href="javascript:void(0);"
+                                                           onclick="exportPartialViewToPDF('@Url.Action("FinalReportsDetails", "FinalReports", new { id = item.ReportID })', @item.ReportID)"
+                                                           title="تصدير PDF">
+                                                            <i class="fas fa-file-pdf" style="color: #dc3545; font-size: 18px; cursor: pointer;"></i>
+                                                        </a>
+                                                    </div>
                                                 </td>
+
                                             </tr>
                                         }
                                     }
@@ -1160,7 +1320,7 @@
                                                 <td>@item.AttachmentName</td>
                                                 <td>@item.CreatedBy</td>
                                                 <td>@item.CreatedDate.ToString("yyyy-MM-dd")</td>
-                                                <td>
+                                                <td style="text-align: center; vertical-align: middle;">
                                                     <a href="@Url.Content(Convert.ToString(item.Attachments))"
                                                        target="_blank" class="btn-attachment">
                                                         <i class="fa fa-paperclip"></i>
@@ -1196,7 +1356,7 @@
     </div>
     <div class="row mt-3">
 
-      
+
         <div class="col-md-12">
             <div class="modern-card">
                 <h6 class="card-header-section">
@@ -1215,16 +1375,16 @@
                 <div class="card-body" style="padding: 15px;">
                     <!-- Nav tabs -->
                     <ul class="nav nav-tabs custom-tabs" id="procedureTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="case-tab" data-bs-toggle="tab" data-bs-target="#case" type="button" role="tab" aria-controls="case" aria-selected="false">
-                                استقبال حالة
-                            </button>
-                        </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="community-tab" data-bs-toggle="tab" data-bs-target="#community" type="button" role="tab" aria-controls="community" aria-selected="true">
-                                الخدمة المجتمعية
-                            </button>
-                        </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="case-tab" data-bs-toggle="tab" data-bs-target="#case" type="button" role="tab" aria-controls="case" aria-selected="true">
+                                    استقبال حالة
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="community-tab" data-bs-toggle="tab" data-bs-target="#community" type="button" role="tab" aria-controls="community" aria-selected="false">
+                                    الخدمة المجتمعية
+                                </button>
+                            </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="followup-tab" data-bs-toggle="tab" data-bs-target="#followup" type="button" role="tab" aria-controls="followup" aria-selected="false">
                                 المراقبة الالكترونية
@@ -1306,38 +1466,36 @@
                 </div>
             </div>
         </div>
-
-    </div>
-    <!-- Action Buttons -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="action-buttons">
-                <a href="@Url.Action("UpdateReport", "ConvictFile", new { id = Model.ReportID })" class="btn-action">
-                    <i class="fa fa-edit"></i> تعديل
-                </a>
-                <button type="button" onclick="window.print()" class="btn-action btn-secondary">
-                    <i class="fa fa-print"></i> طباعة
-                </button>
-                <a href="@Url.Action("ConvictFileList", "ConvictFile")" class="btn-action btn-secondary">
-                    <i class="fa fa-arrow-right"></i> العودة للقائمة
-                </a>
+        <div id="pdfContainer" style="display:none; position: absolute; left: -9999px;">
+            <div id="pdfContent">
+                @Html.Partial("_PdfFile", Model)
             </div>
         </div>
     </div>
 
+    <input type="hidden" id="reportId" value="@Model.ReportID" />
+
+
+
 </div>
+
+<script src="~/Scripts/JsScript/PDFExport.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <script>
     $(document).ready(function () {
-        // Save active tab to localStorage
+        // Clear any saved tab on page load to always start with "استقبال حالة"
+        localStorage.removeItem('activeTab');
+
+        // Force show the first tab (استقبال حالة)
+        $('#case-tab').addClass('active');
+        $('#case').addClass('show active');
+
+        // Save active tab to localStorage when user clicks
         $('button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
             localStorage.setItem('activeTab', $(e.target).attr('id'));
         });
-
-        // Restore active tab on page load
-        var activeTab = localStorage.getItem('activeTab');
-        if (activeTab) {
-            $('#' + activeTab).tab('show');
-        }
 
         // Optional: Add loading effect when switching tabs
         $('button[data-bs-toggle="tab"]').on('click', function (e) {
@@ -1349,3 +1507,225 @@
         });
     });
 </script>
+@section Scripts {
+
+
+    <script>
+        async function exportPartialViewToPDF(detailsUrl, reportId) {
+            try {
+                // Show loading indicator
+                showLoadingIndicator();
+
+                // Ensure libraries are loaded first
+                await ensureLibrariesLoaded();
+
+                // Create a hidden iframe to load the details page
+                const iframe = document.createElement('iframe');
+                iframe.style.cssText = 'position: absolute; left: -9999px; width: 1px; height: 1px;';
+                document.body.appendChild(iframe);
+
+                // Load the details page in the iframe
+                iframe.src = detailsUrl;
+
+                // Wait for iframe to load
+                await new Promise((resolve, reject) => {
+                    iframe.onload = resolve;
+                    iframe.onerror = reject;
+                    setTimeout(() => reject(new Error('انتهت مهلة التحميل')), 10000);
+                });
+
+                // Wait a bit for content to render
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                // Get the PDF content from the iframe
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                const pdfContent = iframeDoc.getElementById('pdfContent');
+
+                if (!pdfContent) {
+                    throw new Error('لم يتم العثور على محتوى PDF');
+                }
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+
+                const pageWidth = 210;
+                const pageHeight = 297;
+                const margin = 10;
+                const usableWidth = pageWidth - (2 * margin);
+                const usableHeight = pageHeight - (2 * margin);
+
+                // Clone the content to avoid affecting the original page
+                const clonedContent = pdfContent.cloneNode(true);
+                clonedContent.style.cssText = 'position: absolute; left: -9999px; background: white;';
+                document.body.appendChild(clonedContent);
+
+                // Generate canvas from HTML
+                const canvas = await html2canvas(clonedContent, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    allowTaint: true
+                });
+
+                // Remove cloned content
+                document.body.removeChild(clonedContent);
+                document.body.removeChild(iframe);
+
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                const ratio = canvas.width / canvas.height;
+
+                let imgW = usableWidth;
+                let imgH = imgW / ratio;
+                if (imgH > usableHeight) {
+                    imgH = usableHeight;
+                    imgW = imgH * ratio;
+                }
+
+                let pos = margin;
+                let heightLeft = imgH;
+
+                pdf.addImage(imgData, 'PNG', margin, pos, imgW, imgH);
+                heightLeft -= (pageHeight - 2 * margin);
+
+                while (heightLeft > 0) {
+                    pos = heightLeft - imgH + margin;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', margin, pos, imgW, imgH);
+                    heightLeft -= (pageHeight - 2 * margin);
+                }
+
+                const filename = `تقرير_${reportId}.pdf`;
+                pdf.save(filename);
+
+                hideLoadingIndicator();
+                showSuccessMessage('تم تصدير PDF بنجاح');
+
+            } catch (error) {
+                console.error('PDF Export Error:', error);
+                hideLoadingIndicator();
+                showErrorMessage('خطأ أثناء تصدير PDF: ' + error.message);
+            }
+        }
+
+        async function ensureLibrariesLoaded() {
+            // Load html2canvas if not loaded
+            if (!window.html2canvas) {
+                await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+            }
+            // Load jsPDF if not loaded
+            if (!window.jspdf) {
+                await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+            }
+        }
+
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('فشل تحميل ' + src));
+                document.head.appendChild(script);
+            });
+        }
+
+        function showLoadingIndicator() {
+            const loader = document.createElement('div');
+            loader.id = 'pdfLoader';
+            loader.style.cssText = `
+                    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+                    background: rgba(0, 0, 0, 0.7); display: flex;
+                    align-items: center; justify-content: center; z-index: 9999;
+                    direction: rtl;
+                `;
+            loader.innerHTML = `
+                    <div style="background: white; padding: 40px; border-radius: 15px; text-align: center; min-width: 300px;">
+                        <div style="width: 60px; height: 60px; border: 6px solid #f3f3f3;
+                            border-top: 6px solid #81715e; border-radius: 50%;
+                            margin: 0 auto 20px; animation: spin 1s linear infinite;"></div>
+                        <p style="color: #81715e; font-size: 20px; font-weight: bold; margin: 0;">
+                            جاري تصدير PDF...
+                        </p>
+                        <p style="color: #666; font-size: 14px; margin: 10px 0 0 0;">يرجى الانتظار</p>
+                    </div>
+                    <style>
+                        @@keyframes spin {
+                            0% { transform: rotate(0deg); }
+                            100% { transform: rotate(360deg); }
+                        }
+                    </style>
+                `;
+            document.body.appendChild(loader);
+        }
+
+        function hideLoadingIndicator() {
+            const loader = document.getElementById('pdfLoader');
+            if (loader) loader.remove();
+        }
+
+        function showSuccessMessage(msg) {
+            const alert = document.createElement('div');
+            alert.style.cssText = `
+                    position: fixed; top: 100px; right: 20px;
+                    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+                    color: #155724; padding: 15px 25px; border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10000;
+                    direction: rtl; text-align: right; min-width: 250px;
+                    animation: slideInRight 0.4s ease-out;
+                `;
+            alert.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 24px; height: 24px; background: #28a745; border-radius: 50%;
+                            display: flex; align-items: center; justify-content: center;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 16px; font-weight: bold;">نجاح!</div>
+                            <div style="font-size: 14px;">${msg}</div>
+                        </div>
+                    </div>
+                `;
+            document.body.appendChild(alert);
+            setTimeout(() => {
+                alert.style.animation = 'slideOutRight 0.4s ease-out';
+                setTimeout(() => alert.remove(), 400);
+            }, 3000);
+        }
+
+        function showErrorMessage(msg) {
+            const alert = document.createElement('div');
+            alert.style.cssText = `
+                    position: fixed; top: 100px; right: 20px;
+                    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+                    color: #721c24; padding: 15px 25px; border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10000;
+                    direction: rtl; text-align: right; min-width: 250px;
+                    animation: slideInRight 0.4s ease-out;
+                `;
+            alert.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 24px; height: 24px; background: #dc3545; border-radius: 50%;
+                            display: flex; align-items: center; justify-content: center;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white"
+                                stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>F
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size: 16px; font-weight: bold;">خطأ!</div>
+                            <div style="font-size: 14px;">${msg}</div>
+                        </div>
+                    </div>
+                `;
+            document.body.appendChild(alert);
+            setTimeout(() => {
+                alert.style.animation = 'slideOutRight 0.4s ease-out';
+                setTimeout(() => alert.remove(), 400);
+            }, 4000);
+        }
+    </script>
+}
