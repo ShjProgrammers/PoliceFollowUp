@@ -11,6 +11,11 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
     <link href="~/Content/CSSFiles/HomeStyle.css" rel="stylesheet" />
 
+    <!-- PDF Libraries -->
+    <script src="~/Scripts/html2canvas/html2canvas.min.js"></script>
+    <script src="~/Scripts/jspdf/jsPDF.umd.min.js"></script>
+    <link href="~/Content/CSSFiles/CommunityPledgePDF.css" rel="stylesheet" />
+
     <style>
         * {
             text-align: right;
@@ -38,53 +43,52 @@
             box-shadow: 0 5px 20px rgba(129, 113, 94, 0.2);
             position: relative;
         }
-        
 
         .header-actions {
             position: relative;
             z-index: 10;
         }
-            .page-header::before {
-                content: '';
-                position: absolute;
-                top: 0;
-                right: -100px;
-                width: 200px;
-                height: 200px;
-                background: rgba(255,255,255,0.1);
-                border-radius: 50%;
-            }
 
-            .page-header::after {
-                content: '';
-                position: absolute;
-                bottom: -50px;
-                left: -50px;
-                width: 150px;
-                height: 150px;
-                background: rgba(255,255,255,0.05);
-                border-radius: 50%;
-            }
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
 
-            .page-header h3 {
-                color: #fff !important;
-                margin: 0;
-                font-size: 28px !important;
-                font-weight: 600;
-                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-                position: relative;
-                z-index: 1;
-            }
+        .page-header::after {
+            content: '';
+            position: absolute;
+            bottom: -50px;
+            left: -50px;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
 
+        .page-header h3 {
+            color: #fff !important;
+            margin: 0;
+            font-size: 28px !important;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 1;
+        }
 
-            .page-header img {
-                position: relative;
-                z-index: 1;
-                width: 45px;
-                background: #f4f1ed;
-                padding: 8px;
-                border-radius: 10px;
-            }
+        .page-header img {
+            position: relative;
+            z-index: 1;
+            width: 45px;
+            background: #f4f1ed;
+            padding: 8px;
+            border-radius: 10px;
+        }
 
         .Subtitle {
             background-color: #81715e0e;
@@ -116,15 +120,28 @@
             border-bottom: 1px solid #f5f5f5;
         }
 
-            .row-detail:last-child {
-                border-bottom: none;
-            }
+        .row-detail:last-child {
+            border-bottom: none;
+        }
+
 
         .status-badge {
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 4px;
-            font-size: 10px;
+            font-size: 11px;
             font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-inactive {
+            background-color: #29579d;
+            color: #fff;
+        }
+
+        .status-signed {
+            background-color: #17a2b8;
+            color: #fff;
         }
 
         .status-active {
@@ -133,22 +150,7 @@
         }
 
         .status-pending {
-            background-color: #ffc107;
-            color: #333;
-        }
-
-        .status-inactive {
-            background-color: #29579d;
-            color: #fff;
-        }
-
-        .status-cancel {
-            background-color: #ef2828;
-            color: #fff;
-        }
-
-        .status-inprocess {
-            background-color: #e0782d;
+            background-color: #e6af08;
             color: #fff;
         }
 
@@ -170,20 +172,20 @@
             color: #4e4a45;
         }
 
-            .btn-edit:hover {
-                background: #e0a800;
-                color: #fff;
-            }
+        .btn-edit:hover {
+            background: #e0a800;
+            color: #fff;
+        }
 
         .btn-back {
             background: #81715e;
             color: #fff;
         }
 
-            .btn-back:hover {
-                background: #6b5f50;
-                color: #fff;
-            }
+        .btn-back:hover {
+            background: #6b5f50;
+            color: #fff;
+        }
 
         .header-actions {
             margin-right: auto;
@@ -193,14 +195,14 @@
             font-size: 11px;
         }
 
-            .table th {
-                font-size: 11px;
-                padding: 5px;
-            }
+        .table th {
+            font-size: 11px;
+            padding: 5px;
+        }
 
-            .table td {
-                padding: 5px;
-            }
+        .table td {
+            padding: 5px;
+        }
 
         .p-3 {
             padding: .75rem !important;
@@ -234,18 +236,18 @@
             margin-top: 10px;
         }
 
-            .service-period-box .period-label {
-                color: #2e7d32;
-                font-weight: 700;
-                font-size: 11px;
-                margin-bottom: 5px;
-            }
+        .service-period-box .period-label {
+            color: #2e7d32;
+            font-weight: 700;
+            font-size: 11px;
+            margin-bottom: 5px;
+        }
 
-            .service-period-box .period-value {
-                color: #1b5e20;
-                font-size: 14px;
-                font-weight: 600;
-            }
+        .service-period-box .period-value {
+            color: #1b5e20;
+            font-size: 14px;
+            font-weight: 600;
+        }
 
         .signature-box {
             background-color: #f9f9f9;
@@ -254,6 +256,18 @@
             padding: 20px;
             text-align: center;
             margin-top: 10px;
+        }
+
+        /* Declaration box - ADD THIS */
+        .declaration-box {
+            background: #fff8e6;
+            border: 1px dashed #d6b98a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #5a5248;
+            font-size: 12px;
+            margin-bottom: 10px;
+            line-height: 1.8;
         }
 
         .text-right {
@@ -265,24 +279,13 @@
         }
 
         @@media print {
-            .btn-back, .btn-edit, .header-actions {
+            .no-print, .btn-back, .btn-edit, .header-actions {
                 display: none !important;
             }
 
             .col-md-6 {
                 width: 50% !important;
                 float: right !important;
-            }
-
-            .declaration-box {
-                background: #fff8e6;
-                border: 1px dashed #d6b98a;
-                border-radius: 8px;
-                padding: 10px 12px;
-                color: #5a5248;
-                font-size: 12px;
-                margin-bottom: 10px;
-                line-height: 1.8;
             }
         }
     </style>
@@ -308,13 +311,22 @@
                             <h3 class="mb-0">تفاصيل تعهد الخدمة المجتمعية</h3>
                         </div>
                         <div class="header-actions d-flex" style="gap: 10px;">
-                            @using (Html.BeginForm("UpdateReport", "CommunityServicePledge", new { id = Model.ReportID }, FormMethod.Get, new { @class = "m-0" }))
+                            <!-- Export PDF Button -->
+                            <button type="button" onclick="exportToPDF()" class="btn btn-danger btn-sm d-inline-flex align-items-center gap-1 no-print">
+                                <i class="fas fa-file-pdf"></i> تصدير PDF
+                            </button>
+
+                            @if (Model.Status != "تم التوقيع على التعهد")
                             {
-                                <button type="submit" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1">
-                                    <i class="fa fa-edit"></i> تعديل
-                                </button>
+                                using (Html.BeginForm("UpdateReport", "CommunityServicePledge", new { id = Model.ReportID }, FormMethod.Get, new { @class = "m-0" }))
+                                {
+                                    <button type="submit" class="btn btn-warning btn-sm d-inline-flex align-items-center gap-1 no-print">
+                                        <i class="fa fa-edit"></i> تعديل
+                                    </button>
+                                }
                             }
-                            <a href='@Url.Action("CommunityPledgeList", "CommunityServicePledge")' class="btn btn-light btn-sm d-inline-flex align-items-center gap-1">
+
+                            <a href='@Url.Action("CommunityPledgeList", "CommunityServicePledge")' class="btn btn-light btn-sm d-inline-flex align-items-center gap-1 no-print">
                                 <i class="fas fa-arrow-right"></i> رجوع
                             </a>
                         </div>
@@ -330,14 +342,15 @@
             <!-- Left Column -->
             <div class="col-md-8 left-column">
                 <!-- معلومات التقرير -->
+                <!-- معلومات التقرير -->
                 <div class="section-container">
                     <div class="Subtitle">
                         معلومات التقرير
                         @{
                             string statusClass = Model.Status == "جديد" ? "status-inactive" :
                                                  Model.Status == "تم التعديل" ? "status-pending" :
-                                                 Model.Status == "قيد المراجعة" ? "status-inprocess" :
-                                                 Model.Status == "ملغي" ? "status-cancel" : "status-active";
+                                                 Model.Status == "تم التوقيع على التعهد" ? "status-signed" :
+                         "status-active";
                         }
                         <span class="status-badge @statusClass" style="float:left">@Model.Status</span>
                     </div>
@@ -354,42 +367,35 @@
                                        data-toggle="tooltip"
                                        data-placement="left"
                                        title="عرض ملف المحكوم"
-                                       class="btn btn-sm btn-Add"
+                                       class="btn btn-sm btn-Add no-print"
                                        style="font-size:11px; margin-right:8px;">
                                         <i class="fas fa-folder-open ml-1"></i> عرض ملف المحكوم
                                     </a>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- بيانات الحكم والخدمة -->
-                <div class="section-container">
-                    <div class="Subtitle">بيانات الحكم والخدمة المجتمعية</div>
-                    <div class="p-2">
-                        <div class="row-detail">
-
-
-                            @Model.FileNo  <!-- 14 -->
-                            @ViewBag.Data.ReportID <!-- 14 -->
-                            <!-- its return data of 8  -->
-                            @if (Model.FileNo == ViewBag.Data.ReportID)
-                            {
+                        @if (ViewBag.Data != null)
+                        {
+                            <div class="row-detail">
                                 <div class="row">
                                     <div class="col-sm-3"><label class="control-label">اسم المحكوم</label></div>
                                     <div class="col-sm-3"><span class="detail-value">@ViewBag.Data.Name</span></div>
                                     <div class="col-sm-3"><label class="control-label">الرقم الموحد</label></div>
                                     <div class="col-sm-3"><span class="detail-value">@ViewBag.Data.UnifiedNo</span></div>
                                 </div>
-                            }
+                            </div>
+                        }
+                    </div>
+                </div>
+                <!-- بيانات الحكم والخدمة -->
+                <div class="section-container">
+                    <div class="Subtitle">بيانات الحكم والخدمة المجتمعية</div>
+                    <div class="p-2">
 
-                        </div>
                         <div class="row-detail">
                             <div class="row">
-
                                 <div class="col-sm-3"><label class="control-label">نوع التهمة بموجب الأمر أو الحكم الصادر</label></div>
-                                <div class="col-sm-3"><span class="detail-value">@Model.AccusationType</span></div>
+                                <div class="col-sm-9"><span class="detail-value">@Model.AccusationType</span></div>
                             </div>
                         </div>
 
@@ -401,27 +407,29 @@
                                 <div class="col-sm-3"><span class="detail-value">@Html.DisplayFor(m => m.EndDate)</span></div>
                             </div>
                         </div>
+
                         <!-- تعهد وإقرار -->
                         <div class="p-2">
                             <div class="declaration-box">
-                                <strong>تعهد وإقرار:</strong>
-                                <span>
-                                    أقر أنا .............................................. حامل البيانات الموضحة أعلاه
-                                    بانه تم تدريبي وشرح قواعد الخدمة المجتمعية وعلى ان التزم بتطبيق الخدمة المجتمعية حسب ما ورد بنص الحكم وبالأوامر والتعليمات الصادرة من الجهة المنفذة للخدمة المجتمعية وأن أتحمل كافة المساءلات القانونية في حال مخالفتي لما ذكر أعلاه..
+                                <div>
+                                    <strong style="position:center; font-weight:bold;">تعهد وإقرار:</strong>
 
+                                </div>
+                                <span>
+                                    أقر أنا <strong style="color: #81715e;">@(ViewBag.Data != null ? ViewBag.Data.Name : "_______________")</strong> حامل البيانات الموضحة أعلاه
+                                    بانه تم تدريبي وشرح قواعد الخدمة المجتمعية وعلى ان التزم بتطبيق الخدمة المجتمعية
+                                    حسب ما ورد بنص الحكم وبالأوامر والتعليمات الصادرة من الجهة المنفذة للخدمة المجتمعية
+                                    وأن أتحمل كافة المساءلات القانونية في حال مخالفتي لما ذكر أعلاه..
                                 </span>
                             </div>
                         </div>
-                        <!-- التوقيع -->
-                        <!-- التوقيع -->
-                        <!-- التوقيع -->
+
                         <!-- التوقيع -->
                         <div class="signature-box">
                             <label class="control-label" style="color:#81715e; font-size:larger;">التوقيع</label>
 
                             @if (!string.IsNullOrWhiteSpace(Model.Signature))
                             {
-                                <!-- Display existing signature -->
                                 <div class="mt-3 text-center">
                                     <img src="@Url.Content(Model.Signature)" alt="التوقيع"
                                          style="max-width: 100%; max-height: 150px; border: 1px solid #81715e; padding: 10px; border-radius: 8px; background: white;" />
@@ -434,13 +442,10 @@
                             }
                             else
                             {
-                                <!-- Signature Form - Only shown if no signature exists -->
                                 using (Html.BeginForm("SignFile", "CommunityServicePledge", FormMethod.Post, new { id = "signForm" }))
                                 {
                                     @Html.AntiForgeryToken()
-                                    @Html.HiddenFor(m => m.ReportID)
-
-                                    @Html.HiddenFor(m => m.Signature)
+                                    @Html.Hidden("ReportID", Model.ReportID)
 
                                     <div class="mt-3">
                                         <label style="font-size:small; color:#6b5f50; font-weight:600;">
@@ -476,7 +481,6 @@
                 <div class="section-container">
                     <div class="Subtitle">متابعة التقرير</div>
                     <div class="p-2">
-                        <!-- تحرير التقرير -->
                         <div class="row">
                             <div class="col-sm-12 p-3 fw-bold" style="background-color:#e9f0f5">
                                 <i class="fas fa-file" style="margin-left:5px; color:#5e9cce;"></i>
@@ -496,7 +500,6 @@
                             </div>
                         </div>
 
-                        <!-- تعديل التقرير -->
                         @if (!string.IsNullOrWhiteSpace(Model.EditedBy))
                         {
                             <div class="row">
@@ -524,8 +527,6 @@
                                 </div>
                             </div>
                         }
-
-
                     </div>
                 </div>
 
@@ -641,15 +642,26 @@
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Hidden PDF Content - CORRECT LOCATION -->
+    <div id="pdfContainer" style="display:none; position: absolute; left: -9999px;">
+        <div id="pdfContent">
+            @Html.Partial("_PdfFile", Model)
+        </div>
+    </div>
 </div>
 
+<!-- Hidden input for report ID - CORRECT LOCATION -->
+<input type="hidden" id="reportId" value="@Model.ReportID" />
+
 @section Scripts {
+    <script src="~/Scripts/JsScript/CommunityPledgePDF.js"></script>
+
     <script>
         $(document).ready(function () {
             // Hover effect for sections
@@ -663,133 +675,109 @@
 
             // Print handlers
             window.addEventListener('beforeprint', function () {
-                $('.btn-back, .btn-edit, .header-actions').hide();
+                $('.no-print').hide();
             });
 
             window.addEventListener('afterprint', function () {
-                $('.btn-back, .btn-edit, .header-actions').show();
+                $('.no-print').show();
             });
         });
-    </script>
 
-        <script>
-            // Global signature functions
-            function clearSignature() {
-                const canvas = document.getElementById('signatureCanvas');
-                if (canvas) {
-                    const ctx = canvas.getContext('2d');
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                }
-            }
-
-            function saveAndSubmit() {
-                const canvas = document.getElementById('signatureCanvas');
-                if (!canvas) {
-                    alert('Canvas not found');
-                    return false;
-                }
-
+        // Global signature functions
+        function clearSignature() {
+            const canvas = document.getElementById('signatureCanvas');
+            if (canvas) {
                 const ctx = canvas.getContext('2d');
-                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const isCanvasBlank = !imageData.data.some(channel => channel !== 0);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
 
-                if (isCanvasBlank) {
-                    alert('الرجاء التوقيع قبل الحفظ');
-                    return false;
-                }
-
-                const dataURL = canvas.toDataURL('image/png');
-                document.getElementById('Signature').value = dataURL;
-                document.getElementById('signForm').submit();
+        function saveAndSubmit() {
+            const canvas = document.getElementById('signatureCanvas');
+            if (!canvas) {
+                alert('Canvas not found');
+                return false;
             }
 
-            // Document ready
-            $(document).ready(function () {
-                // Hover effects
-                $('.section-container').hover(
-                    function () { $(this).css('box-shadow', '0 4px 8px rgba(129, 113, 94, 0.1)'); },
-                    function () { $(this).css('box-shadow', 'none'); }
-                );
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const isCanvasBlank = !imageData.data.some(channel => channel !== 0);
 
-                $('[data-toggle="tooltip"]').tooltip();
+            if (isCanvasBlank) {
+                alert('الرجاء التوقيع قبل الحفظ');
+                return false;
+            }
 
-                // Signature Canvas
-                const canvas = document.getElementById('signatureCanvas');
+            const dataURL = canvas.toDataURL('image/png');
+            document.getElementById('Signature').value = dataURL;
+            document.getElementById('signForm').submit();
+        }
 
-                if (canvas) {
-                    let drawing = false;
-                    let lastX = 0;
-                    let lastY = 0;
-                    const ctx = canvas.getContext('2d');
+        // Signature Canvas
+        const canvas = document.getElementById('signatureCanvas');
+        if (canvas) {
+            let drawing = false;
+            let lastX = 0;
+            let lastY = 0;
+            const ctx = canvas.getContext('2d');
 
-                    ctx.lineWidth = 2.2;
-                    ctx.lineCap = 'round';
-                    ctx.lineJoin = 'round';
-                    ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#000';
 
-                    function getPos(e) {
-                        const rect = canvas.getBoundingClientRect();
-                        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-                        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-                        return {
-                            x: clientX - rect.left,
-                            y: clientY - rect.top
-                        };
-                    }
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
 
-                    canvas.addEventListener('mousedown', (e) => {
-                        drawing = true;
-                        const pos = getPos(e);
-                        lastX = pos.x;
-                        lastY = pos.y;
-                        ctx.beginPath();
-                        ctx.moveTo(lastX, lastY);
-                    });
-
-                    canvas.addEventListener('mousemove', (e) => {
-                        if (!drawing) return;
-                        const pos = getPos(e);
-                        ctx.lineTo(pos.x, pos.y);
-                        ctx.stroke();
-                        lastX = pos.x;
-                        lastY = pos.y;
-                    });
-
-                    canvas.addEventListener('mouseup', () => drawing = false);
-                    canvas.addEventListener('mouseout', () => drawing = false);
-
-                    canvas.addEventListener('touchstart', (e) => {
-                        e.preventDefault();
-                        drawing = true;
-                        const pos = getPos(e);
-                        lastX = pos.x;
-                        lastY = pos.y;
-                        ctx.beginPath();
-                        ctx.moveTo(lastX, lastY);
-                    }, { passive: false });
-
-                    canvas.addEventListener('touchmove', (e) => {
-                        e.preventDefault();
-                        if (!drawing) return;
-                        const pos = getPos(e);
-                        ctx.lineTo(pos.x, pos.y);
-                        ctx.stroke();
-                        lastX = pos.x;
-                        lastY = pos.y;
-                    }, { passive: false });
-
-                    canvas.addEventListener('touchend', () => drawing = false);
-                }
-
-                // Print handlers
-                window.addEventListener('beforeprint', () => {
-                    $('.btn-back, .btn-edit, .header-actions').hide();
-                });
-
-                window.addEventListener('afterprint', () => {
-                    $('.btn-back, .btn-edit, .header-actions').show();
-                });
+            canvas.addEventListener('mousedown', (e) => {
+                drawing = true;
+                const pos = getPos(e);
+                lastX = pos.x;
+                lastY = pos.y;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
             });
-        </script>
-    
+
+            canvas.addEventListener('mousemove', (e) => {
+                if (!drawing) return;
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                lastX = pos.x;
+                lastY = pos.y;
+            });
+
+            canvas.addEventListener('mouseup', () => drawing = false);
+            canvas.addEventListener('mouseout', () => drawing = false);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                drawing = true;
+                const pos = getPos(e);
+                lastX = pos.x;
+                lastY = pos.y;
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!drawing) return;
+                const pos = getPos(e);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                lastX = pos.x;
+                lastY = pos.y;
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', () => drawing = false);
+        }
+    </script>
 }

@@ -85,13 +85,13 @@ namespace RepositoryLayer.MasterRepo
         #endregion
 
         #region Delete AccusationType
-        public async Task DeleteNationalityAsync(int id)
+        public async Task DeleteAccusationTypeAsync(int id)
         {
             IDbDataParameter[] parameters =
             {
-        new SqlParameter("@NationalityId", id)
+        new SqlParameter("@AccusationTypeId", id)
     };
-            await _helper.ExecuteNonQueryAsync("[Master].[SP_Nationality_Delete]", parameters);
+            await _helper.ExecuteNonQueryAsync("[Master].[SP_AccusationType_Delete]", parameters);
         }
         #endregion
     }

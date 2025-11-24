@@ -1,0 +1,84 @@
+﻿@model SharedLayer.Models.VisitDTO
+
+<div id="pdfContent">
+    <div class="pdf-page" style="width: 900px; background: white; padding: 20px; font-family: Arial; direction: rtl; text-align: right; margin: 0;">
+
+        <!-- Header Image -->
+        <img src="~/Content/images/Header.png" style="width:100%; margin-bottom: 10px;" />
+
+        <!-- Main Title -->
+        <h4 class="text-center p-2" style="color: #81715e; font-size: 20px; margin: 10px 0;">تقرير زيارة مراقبة إلكترونية أو خدمة مجتمعية</h4>
+
+        <!-- Report Information Section -->
+        <div class="section mt-0">
+            <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">معلومات التقرير</h6>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">رقم التقرير:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@Model.ReportID</td>
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">رقم الملف:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@Model.FileNo</td>
+                </tr>
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">الحالة:</td>
+                    <td style="padding: 10px 8px; color: #333;">@Model.Status</td>
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">تاريخ الإنشاء:</td>
+                    <td style="padding: 10px 8px; color: #333;">@(Model.CreatedDate.ToString("yyyy/MM/dd") ?? "-")</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">منشئ التقرير:</td>
+                    <td style="padding: 10px 8px; color: #333;" colspan="3">@Model.CreatedBy</td>
+                </tr>
+            </table>
+        </div>
+
+   
+        <!-- Visit Details Section -->
+        <div class="section">
+            <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">بيانات الزيارة</h6>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12px;">
+                @if (ViewBag.Data != null)
+                {
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                        <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">اسم المحكوم:</td>
+                        <td style="padding: 10px 8px; width: 37%; color: #333;">@ViewBag.Data.Name</td>
+                        <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">الرقم الموحد:</td>
+                        <td style="padding: 10px 8px; width: 37%; color: #333;">@ViewBag.Data.UnifiedNo</td>
+                    </tr>
+                }
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">مكان الزيارة:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@Model.VisitPlace</td>
+                    <td style="padding: 10px 8px; width: 13%; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">تاريخ الزيارة:</td>
+                    <td style="padding: 10px 8px; width: 37%; color: #333;">@(Model.VisitDate?.ToString("yyyy/MM/dd") ?? "غير محدد")</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">الجهة المنفذة:</td>
+                    <td style="padding: 10px 8px; color: #333;" colspan="3">@Model.ImplementingAuthority</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Visit Report Section -->
+        @if (!string.IsNullOrWhiteSpace(Model.VisitReport))
+        {
+            <div class="section">
+                <div class="section-header" style="background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%); padding: 10px 15px; border-right: 4px solid #81715e; margin: 15px 0; display: flex; align-items: center; gap: 10px; border-radius: 0 8px 8px 0;">
+                    <h6 style="margin: 0; font-size: 16px; color: #81715e; font-weight: 600;">تقرير الزيارة</h6>
+                </div>
+                <div style="background: #fafafa; border: 1px solid #e0e0e0; padding: 15px; line-height: 2; border-radius: 8px; font-size: 13px; min-height: 100px;">
+                    <p style="margin: 0; color: #333; white-space: pre-wrap;">@Model.VisitReport</p>
+                </div>
+            </div>
+        }
+
+        <!-- Footer -->
+        <div style="border-top: 2px solid #81715e; padding-top: 15px; margin-top: 40px; text-align: center; font-size: 11px; color: #666;">
+            <p style="margin: 3px 0;">تم الطباعة بتاريخ: @DateTime.Now.ToString("yyyy/MM/dd") - الوقت: @DateTime.Now.ToString("HH:mm:ss")</p>
+        </div>
+    </div>
+</div>

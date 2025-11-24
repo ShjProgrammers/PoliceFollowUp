@@ -1,0 +1,127 @@
+﻿
+@model SharedLayer.Models.FinalReportsDTO
+
+<link href="~/Content/CSSFiles/FinalReportsPDF.css" rel="stylesheet" />
+
+    <div id="pdfContent">
+        <div class="pdf-page">
+
+            <!-- Header Image -->
+            <img src="~/Content/images/Header.png" style="width:100%; margin-bottom: 10px;" />
+
+            <!-- Main Title -->
+            <h4 class="text-center p-2" style="color: #81715e; font-size: 22px; margin: 10px 0 30px 0; font-weight: bold;">
+                تقرير إحالة التقارير النهائية للنيابات الإتحادية والدوائر القضائية
+            </h4>
+
+
+            <!-- Report Information Section -->
+            <div class="pdf-section">
+                <div class="section-header">
+                    <h6>معلومات التقرير</h6>
+                </div>
+                <table class="pdf-table">
+
+                    <tr>
+
+                        <td class="label-cell">رقم التقرير:</td>
+                        <td class="value-cell">@Model.ReportID</td>
+                        <td class="label-cell">تاريخ الإنشاء:</td>
+                        <td class="value-cell">@(Model.CreatedDate.ToString("yyyy/MM/dd") ?? "-")</td>
+                    </tr>
+
+                </table>
+            </div>
+
+
+            <!-- Judgment and Implementation Details -->
+            <div class="pdf-section">
+                <div class="section-header">
+                    <h6>بيانات الخاضع لأعمال الخدمة المجتمعية</h6>
+                </div>
+                <table class="pdf-table">
+                    @if (ViewBag.Data != null)
+                    {
+                        <tr>
+                            <td class="label-cell">اسم المحكوم:</td>
+                            <td class="value-cell">@ViewBag.Data.Name</td>
+                            <td class="label-cell">الرقم الموحد:</td>
+                            <td class="value-cell">@ViewBag.Data.UnifiedNo</td>
+
+                        </tr>
+                    }
+                    <tr>
+                        <td class="label-cell">رقم القضية:</td>
+                        <td class="value-cell">@Model.CaseNo</td>
+
+                    </tr>
+
+                </table>
+
+
+            </div>
+            <div class="pdf-section">
+                <div class="section-header">
+                    <h6>بيانات الحكم والتنفيذ</h6>
+                </div>
+                <table class="pdf-table">
+
+                    <tr>
+
+                        <td class="label-cell">نوع العقوبة:</td>
+                        <td class="value-cell">@Model.PunishmentType</td>
+                        <td class="label-cell">الحالة النهائية:</td>
+                        <td class="value-cell">@Model.FinalStatus</td>
+                    </tr>
+
+                    <tr>
+                        <td class="label-cell">تاريخ التنفيذ:</td>
+                        <td class="value-cell">@(Model.ImplementingDate?.ToString("yyyy/MM/dd") ?? "غير محدد")</td>
+                        <td class="label-cell">تاريخ الانتهاء:</td>
+                        <td class="value-cell">@(Model.EndDate?.ToString("yyyy/MM/dd") ?? "غير محدد")</td>
+                    </tr>
+                    <tr>
+
+                        <td class="label-cell">جهة التنفيذ:</td>
+                        <td class="value-cell">@Model.ImplementingAuthority</td>
+                    </tr>
+                </table>
+
+
+            </div>
+
+            <!-- Visit Report Section -->
+            @if (!string.IsNullOrWhiteSpace(Model.ReportSummary))
+            {
+                <div class="pdf-section">
+                    <div class="section-header">
+                        <h6>موجز التقرير النهائي لتنفيذ أعمال الخدمة المجتمعية</h6>
+                    </div>
+                    <div class="report-content-box">
+                        <p>@Model.ReportSummary</p>
+                    </div>
+                </div>
+            }
+
+            <!-- Signature Section -->
+            @if (!string.IsNullOrWhiteSpace(Model.Signature))
+            {
+                <div class="signature-section" style="background: none; border: none;">
+                    <div class="signature-box" style="background: none; border: none;">
+                        <div style="font-weight: bold; font-size: 12px; color: #81715e;">معتمد بواسطة:</div>
+                        <div class="signature-label">@(Model.ApprovedBy)</div>
+                        <img src="@Url.Content(Model.Signature)" alt="التوقيع" style="border: none !important; background: none !important; padding: 0 !important; box-shadow: none !important;" />
+                    </div>
+                </div>
+            }
+
+
+
+
+            <!-- Footer -->
+            <div class="pdf-footer">
+                <p>تم الطباعة بتاريخ: @DateTime.Now.ToString("yyyy/MM/dd") - الوقت: @DateTime.Now.ToString("HH:mm:ss")</p>
+                <p>شرطة الشارقة - قسم المتابعة الشرطية</p>
+            </div>
+        </div>
+    </div>

@@ -1,4 +1,6 @@
 ﻿using RepositoryLayer.MasterRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Master;
 using System;
 using System.Collections.Generic;
@@ -9,6 +11,8 @@ using System.Web.Mvc;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class MasterController : Controller
     {
         #region Repositories
@@ -27,9 +31,12 @@ namespace PoliceFollowup.Controllers
         readonly VisitsRepo VRepo = new VisitsRepo();
         readonly NationalityRepo NRepo = new NationalityRepo();
         readonly ResidenceRepo RRepo = new ResidenceRepo();
+        readonly FinalStatusRepo FSRepo = new FinalStatusRepo();
+        readonly PunishmentTypeRepo PTRepo = new PunishmentTypeRepo();
 
 
         #endregion
+        [RoleAuthorize("1", "2")]
 
         public ActionResult Master()
         {
@@ -71,6 +78,16 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region AccusationType : Delete
+        public async Task<ActionResult> DeleteAccusationType(int id)
+        {
+            await ATRepo.DeleteAccusationTypeAsync(id);
+            return RedirectToAction("AccusationTypeList");
+        }
+
+
+        #endregion
+
 
         #endregion
 
@@ -109,6 +126,15 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region Authority : Delete
+        public async Task<ActionResult> DeleteAuthority(int id)
+        {
+            await AthRepo.DeleteAuthorityAsync(id);
+            return RedirectToAction("AuthorityList");
+        }
+
+
+        #endregion
 
         #endregion
 
@@ -147,7 +173,15 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region Blame : Delete
+        public async Task<ActionResult> DeleteBlame(int id)
+        {
+            await BRepo.DeleteBlameAsync(id);
+            return RedirectToAction("BlameList");
+        }
 
+
+        #endregion
         #endregion
 
         #region Master :  Decision
@@ -185,6 +219,15 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region Decision : Delete
+        public async Task<ActionResult> DeleteDecision(int id)
+        {
+            await DRepo.DeleteDecisionAsync(id);
+            return RedirectToAction("DecisionList");
+        }
+
+
+        #endregion
 
         #endregion
 
@@ -223,7 +266,15 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region DeviceNo : Delete
+        public async Task<ActionResult> DeleteDeviceNo(int id)
+        {
+            await DNoRepo.DeleteDeviceNoAsync(id);
+            return RedirectToAction("DeviceNoList");
+        }
 
+
+        #endregion
         #endregion
 
         #region Master :  JudgmentSource
@@ -261,7 +312,15 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region JudgmentSource : Delete
+        public async Task<ActionResult> DeleteJudgmentSource(int id)
+        {
+            await JSRepo.DeleteJudgmentSourceAsync(id);
+            return RedirectToAction("JudgmentSourceList");
+        }
 
+
+        #endregion
         #endregion
 
         #region Master :  JudgmentType
@@ -299,7 +358,15 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region JudgmentType : Delete
+        public async Task<ActionResult> DeleteJudgmentType(int id)
+        {
+            await JTRepo.DeleteJudgmentTypeAsync(id);
+            return RedirectToAction("JudgmentTypeList");
+        }
 
+
+        #endregion
         #endregion
 
         #region Master :  MonitoringArea
@@ -337,7 +404,15 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region MonitoringArea : Delete
+        public async Task<ActionResult> DeleteMonitoringArea(int id)
+        {
+            await MRepo.DeleteMonitoringAreaAsync(id);
+            return RedirectToAction("MonitoringAreaList");
+        }
 
+
+        #endregion
         #endregion
 
         #region Master :  Officer
@@ -375,7 +450,13 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
-
+        #region Officer : Delete
+        public async Task<ActionResult> DeleteOfficer(int id)
+        {
+            await ORepo.DeleteOfficerAsync(id);
+            return RedirectToAction("OfficerList");
+        }
+        #endregion
         #endregion
 
         #region Master :  Places
@@ -413,7 +494,13 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
-
+        #region Places : Delete
+        public async Task<ActionResult> DeletePlaces(int id)
+        {
+            await PRepo.DeletePlacesAsync(id);
+            return RedirectToAction("PlacesList");
+        }
+        #endregion
         #endregion
 
         #region Master :  Residence
@@ -451,6 +538,13 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region Residence : Delete
+        public async Task<ActionResult> DeleteResidence(int id)
+        {
+            await RRepo.DeleteResidenceAsync(id);
+            return RedirectToAction("ResidenceList");
+        }
+        #endregion
 
         #endregion
 
@@ -490,7 +584,13 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
-
+        #region Supervisor : Delete
+        public async Task<ActionResult> DeleteSupervisor(int id)
+        {
+            await SRepo.DeleteSupervisorAsync(id);
+            return RedirectToAction("SupervisorList");
+        }
+        #endregion
         #endregion
 
         #region Master :  Visits
@@ -528,7 +628,13 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
-
+        #region Visits : Delete
+        public async Task<ActionResult> DeleteVisits(int id)
+        {
+            await VRepo.DeleteVisitsAsync(id);
+            return RedirectToAction("VisitsList");
+        }
+        #endregion
         #endregion
 
         #region Master :  Nationality
@@ -566,8 +672,103 @@ namespace PoliceFollowup.Controllers
 
         #endregion
 
+        #region Nationality : Delete
+        public async Task<ActionResult> DeleteNationality(int id)
+        {
+            await NRepo.DeleteNationalityAsync(id);
+            return RedirectToAction("NationalityList");
+        }
+        #endregion
+        #endregion
+
+        #region Master :  FinalStatus
+
+        #region FinalStatus : List
+        public ActionResult FinalStatusList()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetListOfFinalStatusJson()
+        {
+            var nationalities = await FSRepo.GetListFinalStatusAsync();
+            return Json(nationalities, JsonRequestBehavior.AllowGet);
+        }
+        #endregion
+
+        #region FinalStatus : Add
+        public ActionResult AddFinalStatus()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddFinalStatus(FinalStatusDTO N)
+        {
+            if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
+            {
+                await FSRepo.AddFinalStatusAsync(N);  // Add the action type
+                return RedirectToAction("FinalStatusList");  // Redirect to Department List after successful submission
+            }
+            return View(N);
+        }
 
         #endregion
 
+        #region FinalStatus : Delete
+        public async Task<ActionResult> DeleteFinalStatus(int id)
+        {
+            await FSRepo.DeleteFinalStatusAsync(id);
+            return RedirectToAction("FinalStatusList");
+        }
+        #endregion
+
+        #endregion
+
+        #region Master :  PunishmentType
+
+        #region PunishmentType : List
+        public ActionResult PunishmentTypeList()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetListOfPunishmentTypeJson()
+        {
+            var punishmentType = await PTRepo.GetListPunishmentTypeAsync();
+            return Json(punishmentType, JsonRequestBehavior.AllowGet);
+        }
+        #endregion
+
+
+        #region PunishmentType : Add
+        public ActionResult AddPunishmentType()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> AddPunishmentType(PunishmentTypeDTO N)
+        {
+            if (ModelState.IsValid)  // Ensure that the model is valid before proceeding
+            {
+                await PTRepo.AddPunishmentTypeAsync(N);  // Add the action type
+                return RedirectToAction("PunishmentTypeList");  // Redirect to Department List after successful submission
+            }
+            return View(N);
+        }
+
+        #endregion
+
+        #region PunishmentType : Delete
+        public async Task<ActionResult> DeletePunishmentType(int id)
+        {
+            await PTRepo.DeletePunishmentTypeAsync(id);
+            return RedirectToAction("PunishmentTypeList");
+        }
+        #endregion
+        #endregion
     }
 }

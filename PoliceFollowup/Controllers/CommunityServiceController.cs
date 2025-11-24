@@ -2,15 +2,20 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Mvc;
 using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Models;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class CommunityServiceController : Controller
     {
         #region Repositories and Logs
@@ -22,23 +27,46 @@ namespace PoliceFollowup.Controllers
         readonly SupervisorRepo MasterS = new SupervisorRepo();
         readonly OfficerRepo MasterO = new OfficerRepo();
         readonly PlacesRepo MasterP = new PlacesRepo();
+        readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
 
         #endregion
 
         #region Community Service : View All reports
+        [RoleAuthorize( "1","2", "3", "5")]
+
         public ActionResult CommunityServiceList()
         {
             return View();
         }
 
-
         [HttpGet]
         public async Task<JsonResult> GetListOfCommunityServiceJson()
         {
             var CommunityService = await CSRepo.GetListOfCommunityServiceAsync();
-            return Json(CommunityService, JsonRequestBehavior.AllowGet);
-        }
+            var convict = await CFRepo.GetListOfConvictFileAsync();
 
+            // Join the two lists where convict.ReportID = CommunityService.FileNo
+            var joinedList = (from cs in CommunityService
+                              join cf in convict on cs.FileNo equals cf.ReportID
+                              select new
+                              {
+                                  // From CommunityService
+                                  ReportID = cs.ReportID,
+                                  FileNo = cs.FileNo,
+                                  Blame = cs.Blame,
+                                  CaseNo = cs.CaseNo,
+                                  StartDate = cs.StartDate,
+                                  EndDate = cs.EndDate,
+                                  CreatedDate = cs.CreatedDate,
+                                  CreatedBy = cs.CreatedBy,
+
+                                  // From ConvictFile
+                                  Name = cf.Name,
+                                  UnifiedNo = cf.UnifiedNo,
+                              }).ToList();
+
+            return Json(joinedList, JsonRequestBehavior.AllowGet);
+        }
         #endregion
 
         #region Community Service : Add new Report
@@ -95,6 +123,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Community Service : Update Report
+        [RoleAuthorize("1", "2", "3", "5")]
+
         [HttpGet]
 
         public async Task<ActionResult> UpdateReport(int id)
@@ -108,7 +138,7 @@ namespace PoliceFollowup.Controllers
             var CommunityService = await CSRepo.GetCommunityServiceByIdAsync(id);
             if (CommunityService == null)
                 return HttpNotFound();
-
+         
 
             return View("UpdateReport", CommunityService);
         }
@@ -125,7 +155,7 @@ namespace PoliceFollowup.Controllers
             ViewBag.VisitsMaster = await MasterV.GetListVisitsAsync();
             ViewBag.BlameMaster = await MasterB.GetListBlameAsync();
 
-            model.EditedBy = "مريم سالم الحمادي";
+            model.EditedBy = Session["EmployeeName"].ToString();
             model.EditDate = DateTime.Now;
             model.Status = "تم التعديل";
             model.ApprovedBy = " ";
@@ -169,10 +199,19 @@ namespace PoliceFollowup.Controllers
 
 
         #region Community Service : Details
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public async Task<ActionResult> CommunityServiceDetails(int id)
         {
             var model = await CSRepo.GetCommunityServiceByIdAsync(id);
 
+            var convict = await CFRepo.GetConvictFileByIdAsync(model.FileNo);
+            ViewBag.Data = new ConvictFileDTO
+            {
+                ReportID = model.FileNo,
+                UnifiedNo = convict?.UnifiedNo,
+                Name = convict?.Name
+            };
 
             return View(model);
         }
@@ -180,155 +219,6 @@ namespace PoliceFollowup.Controllers
         #endregion
 
 
-
-        public ActionResult AddCommunityService1()
-        {
-            return View();
-        }
-
-        public ActionResult RecordsCase()
-        {
-            var records = new List<CommunityServiceDTO>();
-            records.AddRange(GetRandomRecords(100));  
-
-            return View(records);
-
-        }
-
-        private List<CommunityServiceDTO> GetRandomRecords(int count)
-        {
-            var rand = new Random();
-            var list = new List<CommunityServiceDTO>();
-
-            for (int i = 0; i < count; i++)
-            {
-                list.Add(new CommunityServiceDTO
-                {
-                    ReportID = rand.Next(50000, 100000),
-                  
-                    Blame = GetRandomBlame(rand),
-                    CaseNo = rand.Next(20000, 100000).ToString(),
-                    StartDate = RandomDay(rand),
-                    EndDate = RandomDay(rand),
-                    CreatedDate = RandomDay(rand),
-                    CreatedBy = rand.Next(26000, 27000).ToString(),
-                });
-            }
-
-            return list;
-        }
-
-        private string GetRandomName(Random rand)
-        {
-            string[] names = {
-        "عبدالله علي ناصر",
-        "أمجد محمد أمجد",
-        "عبدالوهاب علي أحمد",
-        "يوسف سلطان محمد",
-        "خالد عبدالعزيز سالم",
-        "عمر محمود عبدالرحمن",
-        "سالم إبراهيم حسين",
-        "محمد طارق عبدالكريم",
-        "إبراهيم فهد عبدالله",
-        "حسن سعيد علي",
-        "أحمد عبدالرحمن الفضلي",
-        "علي ناصر أحمد",
-        "سعيد راشد سالم",
-        "عبدالله خالد القحطاني",
-        "يوسف جمال العتيبي",
-        "عبدالرحمن فيصل عبدالله",
-        "أحمد حسين يوسف",
-        "علي عبدالله إبراهيم",
-        "طارق زيد عبدالرحمن",
-        "سالم جمعة خالد"
-    };
-
-            return names[rand.Next(names.Length)];
-        }
-
-
-
-        private string GetRandomNationality(Random rand)
-        {
-            string[] nationalities = {
-
-        "الامارات",
-        "السعودية",
-        "عمان",
-        "الكويت",
-        "البحرين",
-        "قطر",
-        "مصر",
-        "الاردن",
-         "العراق",
-        "لبنان",
-        "فلسطين"
-    };
-
-            return nationalities[rand.Next(nationalities.Length)];
-        }
-
-
-
-        private string GetRandomBlame(Random rand)
-        {
-            string[] blame = {
-
-       "هتك عرض",
-        "مادة تعريفية",
-        "تحسين المعصية",
-        "شرب الخمر، تعاطي",
-        "السرقة",
-        "امر سامي",
-        "مالية - شيكات",
-        "التهديد",
-        "اعتداء بسيط",
-        "قضية مرورية",
-        "الرشوة",
-        "انتهاك حرمة ملك الغير"
-    };
-
-            return blame[rand.Next(blame.Length)];
-        }
-
-        
-
-        private DateTime RandomDay(Random rand)
-        {
-            DateTime start = new DateTime(2010, 1, 1);
-            int range = (DateTime.Today - start).Days;
-            return start.AddDays(rand.Next(range));
-        }
-        private string GetRandomUnifiedNo(Random rand)
-        {
-            const string letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-            const string digits = "0123456789";
-
-            // Generate 6 digits
-            char[] digitChars = new char[6];
-            for (int i = 0; i < 6; i++)
-            {
-                digitChars[i] = digits[rand.Next(digits.Length)];
-            }
-
-            // Generate 3 letters
-            char[] letterChars = new char[3];
-            for (int i = 0; i < 3; i++)
-            {
-                letterChars[i] = letters[rand.Next(letters.Length)];
-            }
-
-            // Combine and shuffle
-            var allChars = digitChars.Concat(letterChars).ToList();
-            allChars = allChars.OrderBy(x => rand.Next()).ToList();
-
-            return new string(allChars.ToArray());
-        }
-
-        public ActionResult Details()
-        {
-            return View();
-        }
 
     }
 }

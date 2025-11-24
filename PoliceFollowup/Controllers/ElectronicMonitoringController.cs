@@ -1,5 +1,7 @@
 ﻿using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Models;
 using System;
 using System.Collections.Generic;
@@ -10,6 +12,8 @@ using System.Web.Mvc;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class ElectronicMonitoringController : Controller
     {
         #region Repositories and Logs
@@ -20,23 +24,46 @@ namespace PoliceFollowup.Controllers
         readonly JudgmentTypeRepo MasterJT = new JudgmentTypeRepo();
         readonly MonitoringAreaRepo MasterM = new MonitoringAreaRepo();
         readonly BlameRepo MasterB = new BlameRepo();
+        readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
 
         #endregion
 
         #region Electronic Monitoring : View All reports
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public ActionResult ElectronicMonitoringList()
         {
             return View();
         }
 
-
         [HttpGet]
         public async Task<JsonResult> GetListOfElectronicMonitoringJson()
         {
             var ElectronicMonitoring = await EMRepo.GetListOfElectronicMonitoringAsync();
-            return Json(ElectronicMonitoring, JsonRequestBehavior.AllowGet);
-        }
+            var convict = await CFRepo.GetListOfConvictFileAsync();
 
+            // Join the two lists where convict.ReportID = ElectronicMonitoring.FileNo
+            var joinedList = (from em in ElectronicMonitoring
+                              join cf in convict on em.FileNo equals cf.ReportID
+                              select new
+                              {
+                                  // From ElectronicMonitoring
+                                  ReportID = em.ReportID,
+                                  FileNo = em.FileNo,
+                                  Blame = em.Blame,
+                                  CaseNo = em.CaseNo,
+                                  JudgmentType = em.JudgmentType,
+                                  StartMonitoringDate = em.StartMonitoringDate,
+                                  EndMonitoringDate = em.EndMonitoringDate,
+                                  CreatedDate = em.CreatedDate,
+                                  CreatedBy = em.CreatedBy,
+                                  // From ConvictFile
+                                  Name = cf.Name,
+                                  UnifiedNo = cf.UnifiedNo
+                              }).ToList();
+
+            return Json(joinedList, JsonRequestBehavior.AllowGet);
+        }
         #endregion
 
         #region Electronic Monitoring : Add new Report
@@ -118,6 +145,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Electronic Monitoring : Update Report
+        [RoleAuthorize("1", "2", "3", "5")]
+
         [HttpGet]
 
         public async Task<ActionResult> UpdateReport(int id)
@@ -146,7 +175,6 @@ namespace PoliceFollowup.Controllers
             ViewBag.MonitoringAreaMaster = await MasterM.GetListMonitoringAreaAsync();
             ViewBag.BlameMaster = await MasterB.GetListBlameAsync();
 
-            model.EditedBy = "مريم سالم الحمادي";
             model.EditDate = DateTime.Now;
             model.Status = "تم التعديل";
             model.ApprovedBy = " ";
@@ -190,10 +218,19 @@ namespace PoliceFollowup.Controllers
 
 
         #region Electronic Monitoring : Details
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public async Task<ActionResult> ElectronicMonitoringDetails(int id)
         {
             var model = await EMRepo.GetElectronicMonitoringByIdAsync(id);
 
+            var convict = await CFRepo.GetConvictFileByIdAsync(model.FileNo);
+            ViewBag.Data = new ConvictFileDTO
+            {
+                ReportID = model.FileNo,
+                UnifiedNo = convict?.UnifiedNo,
+                Name = convict?.Name
+            };
 
             return View(model);
         }
@@ -201,6 +238,8 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Electronic Monitoring : View oneWeek
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public ActionResult OneWeekList()
         {
             return View();
@@ -211,138 +250,32 @@ namespace PoliceFollowup.Controllers
         public async Task<JsonResult> GetListOfOneWeekJson()
         {
             var ElectronicMonitoring = await EMRepo.GetListOfElectronicMonitoringAsync();
-            return Json(ElectronicMonitoring, JsonRequestBehavior.AllowGet);
+            var convict = await CFRepo.GetListOfConvictFileAsync();
+
+            // Join the two lists where convict.ReportID = ElectronicMonitoring.FileNo
+            var joinedList = (from em in ElectronicMonitoring
+                              join cf in convict on em.FileNo equals cf.ReportID
+                              select new
+                              {
+                                  // From ElectronicMonitoring
+                                  ReportID = em.ReportID,
+                                  FileNo = em.FileNo,
+                                  Blame = em.Blame,
+                                  CaseNo = em.CaseNo,
+                                  JudgmentType = em.JudgmentType,
+                                  StartMonitoringDate = em.StartMonitoringDate,
+                                  EndMonitoringDate = em.EndMonitoringDate,
+                                  CreatedDate = em.CreatedDate,
+                                  CreatedBy = em.CreatedBy,
+                                  // From ConvictFile
+                                  Name = cf.Name,
+                                  UnifiedNo = cf.UnifiedNo
+                              }).ToList();
+
+            return Json(joinedList, JsonRequestBehavior.AllowGet);
         }
 
         #endregion
-        public ActionResult AddMonitor1()
-        {
-            return View();
-        }
-
-
-        public ActionResult RecordsCase()
-        {
-            var records = new List<ElectronicMonitoringDTO>();
-            records.AddRange(GetRandomRecords(100));  // Adding 20 random records
-
-            return View(records);
-
-        }
-
-        private List<ElectronicMonitoringDTO> GetRandomRecords(int count)
-        {
-            var rand = new Random();
-            var list = new List<ElectronicMonitoringDTO>();
-
-            for (int i = 0; i < count; i++)
-            {
-                list.Add(new ElectronicMonitoringDTO
-                {
-                    ReportID = rand.Next(50000, 100000),
-                    CreatedDate = RandomDay(rand),
-                    JudgmentType = GetRandomJudgmentType(rand),
-                    CaseNo = rand.Next(20000, 100000).ToString(),
-                    StartMonitoringDate = RandomDay(rand),
-                    EndMonitoringDate = RandomDay(rand),
-                    CreatedBy = rand.Next(26000, 27000).ToString(),
-
-                });
-            }
-
-            return list;
-        }
-
-        private string GetRandomName(Random rand)
-        {
-            string[] names = {
-        "عبدالله علي ناصر",
-        "أمجد محمد أمجد",
-        "عبدالوهاب علي أحمد",
-        "يوسف سلطان محمد",
-        "خالد عبدالعزيز سالم",
-        "عمر محمود عبدالرحمن",
-        "سالم إبراهيم حسين",
-        "محمد طارق عبدالكريم",
-        "إبراهيم فهد عبدالله",
-        "حسن سعيد علي",
-        "أحمد عبدالرحمن الفضلي",
-        "علي ناصر أحمد",
-        "سعيد راشد سالم",
-        "عبدالله خالد القحطاني",
-        "يوسف جمال العتيبي",
-        "عبدالرحمن فيصل عبدالله",
-        "أحمد حسين يوسف",
-        "علي عبدالله إبراهيم",
-        "طارق زيد عبدالرحمن",
-        "سالم جمعة خالد"
-    };
-
-            return names[rand.Next(names.Length)];
-        }
-
-
-
-        private string GetRandomNationality(Random rand)
-        {
-            string[] nationalities = {
-
-        "الامارات",
-        "السعودية",
-        "عمان",
-        "الكويت",
-        "البحرين",
-        "قطر",
-        "مصر",
-        "الاردن",
-         "العراق",
-        "لبنان",
-        "فلسطين"
-    };
-
-            return nationalities[rand.Next(nationalities.Length)];
-        }
-
-
       
-
-        private string GetRandomEmiratesID(Random rand)
-        {
-            // Start with "784"
-            string prefix = "784";
-
-            // Randomly select a year between 1950 and 2006
-            int year = rand.Next(1950, 2010);
-
-            // Generate a random number with exactly 9 digits
-            int randomNumber = rand.Next(100000000, 1000000000); // 9 digits
-
-            // Combine them into the ID number and ensure year is 4 digits
-            return $"{prefix}{year:D4}{randomNumber:D9}";
-        }
-        private string GetRandomJudgmentType(Random rand)
-        {
-            string[] judgmentType = {
-
-        "حبس احتياطي",
-        "حكم قضائي",
-        "بقوة القانون"
-       
-    };
-
-            return judgmentType[rand.Next(judgmentType.Length)];
-        }
-        private DateTime RandomDay(Random rand)
-        {
-            DateTime start = new DateTime(2010, 1, 1);
-            int range = (DateTime.Today - start).Days;
-            return start.AddDays(rand.Next(range)).Date;
-        }
-
-
-        public ActionResult Details()
-        {
-            return View();
-        }
     }
 }

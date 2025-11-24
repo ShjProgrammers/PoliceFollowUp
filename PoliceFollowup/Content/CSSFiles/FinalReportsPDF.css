@@ -1,0 +1,288 @@
+﻿/* PDF Specific Styles for Final Reports */
+.pdf-page {
+    background: white;
+    padding: 30px;
+    font-family: 'Arial', sans-serif;
+    direction: rtl;
+    text-align: right;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* PDF Header */
+.pdf-header {
+    border-bottom: 3px solid #81715e;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-logo img {
+    width: 60px;
+    height: 60px;
+}
+
+.header-title {
+    flex: 1;
+    text-align: center;
+}
+
+    .header-title h2 {
+        color: #81715e;
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0 0 5px 0;
+    }
+
+    .header-title p {
+        color: #666;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.header-date {
+    text-align: left;
+    font-size: 12px;
+    color: #666;
+}
+
+    .header-date p {
+        margin: 2px 0;
+    }
+
+/* PDF Sections */
+.pdf-section {
+    margin-bottom: 30px; /* Increased from 25px to 30px */
+    page-break-inside: avoid;
+}
+
+.section-title {
+    background: linear-gradient(135deg, #81715e 0%, #ab9e8f 100%);
+    color: white;
+    padding: 10px 15px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+.section-header {
+    background: linear-gradient(90deg, #81715e0e 0%, #81715e1a 50%, #81715e0e 100%);
+    padding: 10px 15px;
+    border-right: 4px solid #81715e;
+    margin: 15px 0 20px 0; /* Added more bottom margin */
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 0 8px 8px 0;
+}
+
+    .section-header h6 {
+        margin: 0;
+        font-size: 16px;
+        color: #81715e;
+        font-weight: 600;
+    }
+
+/* PDF Table */
+.pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 15px;
+}
+
+    .pdf-table tr {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .pdf-table td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+.label-cell {
+    font-weight: 600;
+    color: #81715e;
+    width: 25%;
+    background-color: #d8d0c80e;
+}
+
+.value-cell {
+    color: #333;
+    width: 25%;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-active {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.status-pending {
+    background-color: #e6af08;
+    color: #fff;
+}
+
+.status-inactive {
+    background-color: #29579d;
+    color: #fff;
+}
+
+.status-cancel {
+    background-color: #ef2828;
+    color: #fff;
+}
+
+.status-inprocess {
+    background-color: #e0782d;
+    color: #fff;
+}
+
+/* Report Box */
+.report-content-box {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    padding: 15px;
+    line-height: 2;
+    border-radius: 8px;
+    font-size: 13px;
+    min-height: 100px;
+    border-right: 3px solid #81715e;
+    margin-bottom: 25px; /* Added margin for spacing with signature */
+}
+
+    .report-content-box p {
+        margin: 0;
+        color: #333;
+        white-space: pre-wrap;
+    }
+
+/* Implementation Period Box */
+.implementation-box {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border: 2px solid #4caf50;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+}
+
+.period-item {
+    flex: 1;
+}
+
+.period-label {
+    color: #2e7d32;
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.period-value {
+    color: #1b5e20;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Signature Section - Left aligned, no background */
+.signature-section {
+    margin-top: 40px; /* Increased from 30px to 40px */
+    page-break-inside: avoid;
+    display: flex;
+    justify-content: flex-start;
+    direction: ltr;
+    background: none !important;
+    border: none !important;
+}
+
+.signature-box {
+    padding: 20px 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    background: none !important;
+    border: none !important;
+}
+
+    .signature-box img {
+        max-width: 300px;
+        max-height: 120px;
+        border: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+
+.signature-label {
+    color: #333;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: left;
+    background: none !important;
+    border: none !important;
+}
+
+/* Approval Info Box */
+.approval-info-box {
+    background: linear-gradient(135deg, #f5fbed 0%, #e8f5dc 100%);
+    border: 2px solid #6ba644;
+    border-radius: 8px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+    .approval-info-box .pdf-table {
+        margin-bottom: 0;
+    }
+
+/* PDF Footer */
+.pdf-footer {
+    border-top: 2px solid #81715e;
+    padding-top: 15px;
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: #666;
+}
+
+    .pdf-footer p {
+        margin: 3px 0;
+    }
+
+/* Print Styles */
+@media print {
+    .pdf-page {
+        padding: 20px;
+    }
+
+    .pdf-section {
+        page-break-inside: avoid;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+}

@@ -1,5 +1,7 @@
 ﻿using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using SecurityReports.Helper;
+using SecurityReports.Utilities;
 using SharedLayer.Models;
 using System;
 using System.Collections.Generic;
@@ -10,6 +12,8 @@ using System.Web.Mvc;
 
 namespace PoliceFollowup.Controllers
 {
+    [CustomAuthenticationFilter]
+
     public class VisitController : Controller
     {
 
@@ -19,10 +23,13 @@ namespace PoliceFollowup.Controllers
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(typeof(ConvictFileController));
         readonly VisitRepo VRepo = new VisitRepo();
         readonly AuthorityRepo MasterAth = new AuthorityRepo();
+        readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
 
         #endregion
 
         #region Visit : View All reports
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public ActionResult VisitList()
         {
             return View();
@@ -33,12 +40,34 @@ namespace PoliceFollowup.Controllers
         public async Task<JsonResult> GetListOfVisitJson()
         {
             var Visit = await VRepo.GetListOfVisitAsync();
-            return Json(Visit, JsonRequestBehavior.AllowGet);
+            var convict = await CFRepo.GetListOfConvictFileAsync();
+
+            // Join the two lists where convict.ReportID = ElectronicMonitoring.FileNo
+            var joinedList = (from em in Visit
+                              join cf in convict on em.FileNo equals cf.ReportID
+                              select new
+                              {
+                                  // From ElectronicMonitoring
+                                  ReportID = em.ReportID,
+                                  FileNo = em.FileNo,
+                                  VisitDate = em.VisitDate,
+                                  VisitPlace = em.VisitPlace,
+                                  ImplementingAuthority = em.ImplementingAuthority,
+                                  CreatedDate = em.CreatedDate,
+                                  CreatedBy = em.CreatedBy,
+                                  // From ConvictFile
+                                  Name = cf.Name,
+                                  UnifiedNo = cf.UnifiedNo
+                              }).ToList();
+
+            return Json(joinedList, JsonRequestBehavior.AllowGet);
         }
 
         #endregion
 
         #region Visit : Update Report
+        [RoleAuthorize("1", "2", "3", "5")]
+
         [HttpGet]
 
         public async Task<ActionResult> UpdateReport(int id)
@@ -61,7 +90,7 @@ namespace PoliceFollowup.Controllers
         {
             ViewBag.AuthorityMaster = await MasterAth.GetListAuthorityAsync();
 
-            model.EditedBy = "مريم سالم الحمادي";
+            model.EditedBy = Session["EmployeeName"].ToString();
             model.EditDate = DateTime.Now;
             model.Status = "تم التعديل";
             model.ApprovedBy = " ";
@@ -104,99 +133,25 @@ namespace PoliceFollowup.Controllers
         #endregion
 
         #region Visit : Details
+        [RoleAuthorize("1", "2", "3", "5")]
+
         public async Task<ActionResult> VisitDetails(int id)
         {
             var model = await VRepo.GetVisitByIdAsync(id);
+
+            var convict = await CFRepo.GetConvictFileByIdAsync(model.FileNo);
+            ViewBag.Data = new ConvictFileDTO
+            {
+                ReportID = model.FileNo,
+                UnifiedNo = convict?.UnifiedNo,
+                Name = convict?.Name
+            };
 
 
             return View(model);
         }
 
         #endregion
-        public ActionResult AddVisit()
-        {
-            return View();
-        }
-
-
-        public ActionResult RecordsVisit()
-        {
-            var records = new List<VisitDTO>();
-            records.AddRange(GetRandomRecords(100));  // Adding 20 random records
-
-            return View(records);
-
-        }
-
-        private List<VisitDTO> GetRandomRecords(int count)
-        {
-            var rand = new Random();
-            var list = new List<VisitDTO>();
-
-            for (int i = 0; i < count; i++)
-            {
-                list.Add(new VisitDTO
-                {
-                    ReportID = rand.Next(50000, 100000),
-                    CreatedDate = RandomDay(rand),
-                    VisitPlace = GetRandomVisitPlace(rand),       
-                    VisitDate = RandomDay(rand),
-                    CreatedBy = rand.Next(26000, 27000).ToString(),
-
-                });
-            }
-
-            return list;
-        }
-
-        private string GetRandomName(Random rand)
-        {
-            string[] names = {
-        "عبدالله علي ناصر",
-        "أمجد محمد أمجد",
-        "عبدالوهاب علي أحمد",
-        "يوسف سلطان محمد",
-        "خالد عبدالعزيز سالم",
-        "عمر محمود عبدالرحمن",
-        "سالم إبراهيم حسين",
-        "محمد طارق عبدالكريم",
-        "إبراهيم فهد عبدالله",
-        "حسن سعيد علي",
-        "أحمد عبدالرحمن الفضلي",
-        "علي ناصر أحمد",
-        "سعيد راشد سالم",
-        "عبدالله خالد القحطاني",
-        "يوسف جمال العتيبي",
-        "عبدالرحمن فيصل عبدالله",
-        "أحمد حسين يوسف",
-        "علي عبدالله إبراهيم",
-        "طارق زيد عبدالرحمن",
-        "سالم جمعة خالد"
-    };
-
-            return names[rand.Next(names.Length)];
-        }
-           private string GetRandomVisitPlace(Random rand)
-        {
-            string[] place = {
-        "المنزل",
-        "العمل"
-    };
-
-            return place[rand.Next(place.Length)];
-        }
-
-
-        private DateTime RandomDay(Random rand)
-        {
-            DateTime start = new DateTime(2010, 1, 1);
-            int range = (DateTime.Today - start).Days;
-            return start.AddDays(rand.Next(range));
-        }
-
-        public ActionResult Details()
-        {
-            return View();
-        }
+      
     }
 }

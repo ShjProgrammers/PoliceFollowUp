@@ -66,7 +66,6 @@
                 border-radius: 10px;
             }
 
-
         /* Alert Banner */
         .alert-banner {
             background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
@@ -76,6 +75,7 @@
             border-radius: 8px;
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
         }
+
         .page-header .badge-alert {
             background: #dc3545;
             color: white;
@@ -87,23 +87,24 @@
             box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
             animation: pulse 2s infinite;
         }
-            .alert-banner i {
-                color: #f39c12;
-                font-size: 24px;
-                margin-left: 10px;
-            }
 
-            .alert-banner h5 {
-                color: #856404;
-                font-weight: 700;
-                margin: 0 0 5px 0;
-            }
+        .alert-banner i {
+            color: #f39c12;
+            font-size: 24px;
+            margin-left: 10px;
+        }
 
-            .alert-banner p {
-                color: #856404;
-                margin: 0;
-                font-size: 13px;
-            }
+        .alert-banner h5 {
+            color: #856404;
+            font-weight: 700;
+            margin: 0 0 5px 0;
+        }
+
+        .alert-banner p {
+            color: #856404;
+            margin: 0;
+            font-size: 13px;
+        }
 
         /* Table Styles */
         table.dataTable thead th {
@@ -184,12 +185,13 @@
             0%, 100% {
                 opacity: 1;
             }
+
             50% {
                 opacity: 0.7;
             }
         }
 
-        
+
         @@media print {
             @@page {
                 size: A3 landscape;
@@ -239,6 +241,8 @@
                 <tr>
                     <th>رقم التقرير</th>
                     <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
                     <th>رقم القضية</th>
                     <th>نوع الحكم</th>
                     <th>تاريخ بدء المراقبة</th>
@@ -351,39 +355,55 @@
                         columns: [
                             {
                                 data: "ReportID",
-                                width: "7%",
+                                width: "5%",
                                 className: "text-center"
                             },
                             {
                                 data: "FileNo",
+                                width: "6%",
+                                className: "text-center"
+                            },
+                            {
+                                data: "Name",
+                                width: "10%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "UnifiedNo",
+                                width: "8%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "CaseNo",
                                 width: "9%",
                                 className: "text-center"
                             },
                             {
-                                data: "CaseNo",
+                                data: "JudgmentType",
                                 width: "11%",
                                 className: "text-center"
                             },
                             {
-                                data: "JudgmentType",
-                                width: "12%",
-                                className: "text-center"
-                            },
-                            {
                                 data: "StartMonitoringDate",
-                                width: "10%",
+                                width: "9%",
                                 className: "text-center",
                                 render: formatDateColumn
                             },
                             {
                                 data: "EndMonitoringDate",
-                                width: "10%",
+                                width: "9%",
                                 className: "text-center",
                                 render: formatDateColumn
                             },
                             {
                                 data: "EndMonitoringDate",
-                                width: "10%",
+                                width: "9%",
                                 className: "text-center",
                                 render: function(data, type, row) {
                                     if (type === 'display') {
@@ -409,12 +429,12 @@
                             },
                             {
                                 data: "CreatedBy",
-                                width: "12%",
+                                width: "10%",
                                 className: "text-center"
                             },
                             {
                                 data: null,
-                                width: "7%",
+                                width: "6%",
                                 className: "text-center",
                                 orderable: false,
                                 render: function (data, type, row) {
@@ -426,7 +446,7 @@
                                 }
                             }
                         ],
-                        order: [[6, 'asc']], // Sort by days remaining (ascending)
+                        order: [[8, 'asc']], // Sort by days remaining (ascending)
                         language: {
                             search: "",
                             searchPlaceholder: "🔍 البحث...",
@@ -445,14 +465,17 @@
                             {
                                 extend: 'copy',
                                 text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
+                                className: 'btn btn-sm buttons-copy',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             },
                             {
                                 extend: 'excel',
                                 text: '<i class="fa fa-file-excel-o"></i> إكسل',
                                 className: 'btn btn-sm buttons-excel',
                                 exportOptions: {
-                                    columns: [0, 1, 2, 3, 4, 5, 6, 7]
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                                 }
                             },
                             {
@@ -460,7 +483,7 @@
                                 text: '<i class="fa fa-print"></i> طباعة',
                                 className: 'btn btn-sm buttons-print',
                                 exportOptions: {
-                                    columns: [0, 1, 2, 3, 4, 5, 6, 7]
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
                                 }
                             }
                         ],

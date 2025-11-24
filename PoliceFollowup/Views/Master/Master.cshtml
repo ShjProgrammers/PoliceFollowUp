@@ -85,7 +85,6 @@
             gap: 20px;
             margin-top: 30px;
         }
-
         .setting-card {
             background: #fff;
             border-radius: 15px;
@@ -107,23 +106,29 @@
                 top: 0;
                 right: 0;
                 width: 100%;
-                height: 4px;
+                height: 2px; /* Changed from 4px to 2px */
                 background: linear-gradient(90deg, #81715e, #ab9e8f);
-                transform: scaleX(0);
-                transform-origin: right;
-                transition: transform 0.3s ease;
+                opacity: 0; /* Start invisible */
+                transition: opacity 0.3s ease;
             }
-
             .setting-card:hover::before {
-                transform: scaleX(1);
+                opacity: 1; /* Fade in on hover */
             }
-
             .setting-card:hover {
                 transform: translateY(-8px);
                 box-shadow: 0 12px 24px rgba(129, 113, 94, 0.15);
                 border-color: #81715e;
+                text-decoration: none; /* Add this line */
             }
+        a.setting-card {
+            text-decoration: none !important;
+        }
 
+            a.setting-card:hover,
+            a.setting-card:focus,
+            a.setting-card:active {
+                text-decoration: none !important;
+            }
         .card-icon-wrapper {
             width: 60px;
             height: 60px;
@@ -338,8 +343,8 @@
     <div class="container main-container">
         <div class="page-header">
             <h1 class="page-title">
-                <i class="fas fa-cogs"></i>
-                الإعدادات
+                <i class="fas fa-sliders-h"></i>
+                إدارة الرموز
             </h1>
         </div>
 
@@ -410,7 +415,7 @@
 
             <a href='@Url.Action("OfficerList", "Master")' class="setting-card">
                 <div class="card-icon-wrapper">
-                    <i class="fa-solid fa-user-secret card-icon"></i>
+                    <i class="fas fa-user-shield card-icon"></i>
                 </div>
                 <div class="card-title">الضابط المسؤول</div>
                 <div class="card-description">إضافة لقائمة الضابط المسؤول</div>
@@ -454,6 +459,20 @@
                 </div>
                 <div class="card-title">جهة الجنسية</div>
                 <div class="card-description">إضافة لقائمة جهة الجنسية</div>
+            </a>
+            <a href='@Url.Action("FinalStatusList", "Master")' class="setting-card">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-tasks card-icon"></i>
+                </div>
+                <div class="card-title">الحالة النهائية</div>
+                <div class="card-description">إضافة لقائمة الحالة النهائية</div>
+            </a>
+            <a href='@Url.Action("PunishmentTypeList", "Master")' class="setting-card">
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-fist-raised card-icon"></i>
+                </div>
+                <div class="card-title">نوع العقوبة</div>
+                <div class="card-description">إضافة لقائمة نوع العقوبة</div>
             </a>
         </div>
     </div>

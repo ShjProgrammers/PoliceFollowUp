@@ -2,6 +2,7 @@
 @{
     ViewBag.Title = "قائمة إحالة التقارير النهائية للنيابات الإتحادية والدوائر القضائية";
 }
+
 <head>
     <link href="~/Content/CSSFiles/HomeStyle.css" rel="stylesheet" />
     <link href="~/Content/CSSFiles/StatusStyle.css" rel="stylesheet" />
@@ -76,7 +77,7 @@
         }
 
         .status-active {
-            background-color: #28a745;
+            background-color: #29579d;
             color: #fff;
         }
 
@@ -97,6 +98,16 @@
 
         .status-inprocess {
             background-color: #e0782d;
+            color: #fff;
+        }
+
+        .status-signed {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .status-new {
+            background-color: #29579d;
             color: #fff;
         }
 
@@ -180,15 +191,17 @@
         <table id="TableId" class="display border-0 nowrap" style="width:100%;font-size:smaller">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ReportID)</th>
-                    <th>@Html.DisplayNameFor(model => model.FileNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.CaseNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.ImplementingAuthority)</th>
-                    <th>@Html.DisplayNameFor(model => model.ImplementingDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.EndDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.Status)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedBy)</th>
+                    <th>رقم التقرير</th>
+                    <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
+                    <th>رقم القضية</th>
+                    <th>نوع العقوبة</th>
+                    <th>الجهة المنفذة</th>
+                    <th>الحالة النهائية</th>
+                    <th>حالة الموافقة</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>أنشئ بواسطة</th>
                     <th>التفاصيل</th>
                 </tr>
             </thead>
@@ -219,164 +232,166 @@
     <script src="~/Scripts/DataTables/buttons.print.min.js"></script>
     <script src="~/Scripts/mainScripts/InfoSourceDT.js"></script>
     <script type="text/javascript">
-        function mapStatusToClass(status) {
-            switch ((status || '').trim()) {
-                case 'جديد': return 'status-inactive';
-                case 'تم التعديل': return 'status-pending';
-                case 'قيد المراجعة': return 'status-inprocess';
-                case 'ملغي': return 'status-cancel';
-                default: return 'status-active';
-            }
+    function mapStatusToClass(status) {
+        switch ((status || '').trim()) {
+            case 'جديد': return 'status-new';
+            case 'تم التعديل': return 'status-pending';
+            case 'قيد المراجعة': return 'status-inprocess';
+            case 'ملغي': return 'status-cancel';
+            case 'معتمد': return 'status-signed';
+            default: return 'status-active';
         }
+    }
 
-        function renderDateCell(data, type) {
-            if (type !== 'display' && type !== 'filter') return data;
-            if (!data) return '';
+    // 🔹 دالة تنسيق التاريخ من /Date(xxx)/ إلى yyyy-MM-dd
+    function renderDateCell(data, type, row, meta) {
+        if (!data) return '';
+
+        var dateObj = null;
+
+        // صيغة ASP.NET MVC  /Date(1763359619000)/
+        if (typeof data === 'string' && data.indexOf('/Date') === 0) {
             var m = /\/Date\((\d+)\)\//.exec(data);
             if (m) {
-                var d = new Date(parseInt(m[1], 10));
-                var year = d.getFullYear();
-                var month = String(d.getMonth() + 1).padStart(2, '0');
-                var day = String(d.getDate()).padStart(2, '0');
-                return year + '-' + month + '-' + day;
+                dateObj = new Date(parseInt(m[1], 10));
             }
-            var d2 = new Date(data);
-            if (!isNaN(d2)) {
-                var year = d2.getFullYear();
-                var month = String(d2.getMonth() + 1).padStart(2, '0');
-                var day = String(d2.getDate()).padStart(2, '0');
-                return year + '-' + month + '-' + day;
-            }
+        } else {
+            // لو كانت ISO أو أي صيغة أخرى
+            dateObj = new Date(data);
+        }
+
+        if (!(dateObj instanceof Date) || isNaN(dateObj)) {
             return '';
         }
 
-        $(document).ready(function () {
-            var oTable;
-            $.ajax({
-                url: "@Url.Action("GetListOfFinalReportsJson", "FinalReports")",
-                type: "GET",
-                dataType: "json",
-                success: function(data) {
-                    oTable = $('#TableId').DataTable({
-                        data: data,
-                        responsive: true,
-                        columns: [
-                            {
-                                data: "ReportID",
-                                width: "6%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "FileNo",
-                                width: "8%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "CaseNo",
-                                width: "10%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "ImplementingAuthority",
-                                width: "15%",
-                                className: "text-center"
-                            },
-                            {
-                                data: "ImplementingDate",
-                                width: "10%",
-                                className: "text-center",
-                                render: renderDateCell
-                            },
-                            {
-                                data: "EndDate",
-                                width: "10%",
-                                className: "text-center",
-                                render: renderDateCell
-                            },
-                            {
-                                data: "Status",
-                                width: "10%",
-                                className: "text-center",
-                                render: function (data, type, row) {
-                                    if (type !== 'display') return data;
-                                    var cls = mapStatusToClass(data);
-                                    var text = (data && data.trim()) || 'غير محدد';
-                                    return '<span class="status-badge ' + cls + '">' + text + '</span>';
-                                }
-                            },
-                            {
-                                data: "CreatedDate",
-                                width: "10%",
-                                className: "text-center",
-                                render: renderDateCell
-                            },
-                            {
-                                data: "CreatedBy",
-                                width: "12%",
-                                className: "text-center"
-                            },
-                            {
-                                data: null,
-                                width: "6%",
-                                className: "text-center",
-                                orderable: false,
-                                render: function (data, type, row) {
-                                    return '<a href="/FinalReports/FinalReportsDetails/' + row.ReportID  +
-                                           '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" ' +
-                                           'style="text-decoration:none"><img src="/Content/images/View.png" width="26" ' +
-                                           'style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" ' +
-                                           'onmouseout="this.style.transform=\'scale(1)\'" /> </a>';
-                                }
-                            }
-                        ],
-                        order: [[0, 'desc']],
-                        language: {
-                            search: "",
-                            searchPlaceholder: "🔍 البحث...",
-                            sLengthMenu: "عرض _MENU_ سجل",
-                            info: "عرض _START_ إلى _END_ من إجمالي _TOTAL_ سجل",
-                            infoFiltered: "(تصفية من _MAX_ سجل)",
-                            infoEmpty: "لا توجد بيانات",
-                            zeroRecords: "لم يتم العثور على نتائج",
-                            paginate: {
-                                next: 'التالي',
-                                previous: 'السابق'
+        var year = dateObj.getFullYear();
+        var month = ('0' + (dateObj.getMonth() + 1)).slice(-2);
+        var day = ('0' + dateObj.getDate()).slice(-2);
+        var formatted = year + '-' + month + '-' + day; // غيّري التنسيق لو حابة
+
+        // للعرض/الفلترة/التصدير نرجّع التاريخ المنسّق
+        if (type === 'display' || type === 'filter' || type === 'export') {
+            return formatted;
+        }
+
+        // للـ sorting نخلي القيمة بالـ ticks
+        if (type === 'sort') {
+            return dateObj.getTime();
+        }
+
+        return data;
+    }
+
+    $(document).ready(function () {
+        var oTable;
+        $.ajax({
+            url: "@Url.Action("GetListOfFinalReportsJson", "FinalReports")",
+            type: "GET",
+            dataType: "json",
+            success: function (data) {
+                oTable = $('#TableId').DataTable({
+                    data: data,
+                    responsive: true,
+                    columns: [
+                        { data: "ReportID", width: "5%", className: "text-center" },
+                        { data: "FileNo", width: "6%", className: "text-center" },
+                        {
+                            data: "Name",
+                            width: "11%",
+                            className: "text-center",
+                            render: function (data, type, row) { return data || "-"; }
+                        },
+                        {
+                            data: "UnifiedNo",
+                            width: "9%",
+                            className: "text-center",
+                            render: function (data, type, row) { return data || "-"; }
+                        },
+                        { data: "CaseNo", width: "9%", className: "text-center" },
+                        { data: "PunishmentType", width: "9%", className: "text-center" },
+                        { data: "ImplementingAuthority", width: "13%", className: "text-center" },
+                        { data: "FinalStatus", width: "8%", className: "text-center" },
+                        {
+                            data: "Status",
+                            width: "10%",
+                            className: "text-center",
+                            render: function (data, type, row) {
+                                if (type !== 'display') return data;
+                                var cls = mapStatusToClass(data);
+                                var text = (data && data.trim()) || 'جديد';
+                                return '<span class="status-badge ' + cls + '">' + text + '</span>';
                             }
                         },
-                        dom: 'Bfrtip',
-                        buttons: [
-                            {
-                                extend: 'copy',
-                                text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
-                            },
-                            {
-                                extend: 'excel',
-                                text: '<i class="fa fa-file-excel-o"></i> إكسل',
-                                className: 'btn btn-sm buttons-excel'
-                            },
-                            {
-                                extend: 'print',
-                                text: '<i class="fa fa-print"></i> طباعة',
-                                className: 'btn btn-sm buttons-print'
+                        {
+                            data: "CreatedDate",
+                            width: "9%",
+                            className: "text-center",
+                            // 🔹 هنا نستخدم الدالة الجديدة
+                            render: renderDateCell
+                        },
+                        { data: "CreatedBy", width: "11%", className: "text-center" },
+                        {
+                            data: null,
+                            width: "5%",
+                            className: "text-center",
+                            orderable: false,
+                            render: function (data, type, row) {
+                                return '<a href="/FinalReports/FinalReportsDetails/' + row.ReportID +
+                                    '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" ' +
+                                    'style="text-decoration:none"><img src="/Content/images/View.png" width="26" ' +
+                                    'style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" ' +
+                                    'onmouseout="this.style.transform=\'scale(1)\'" /> </a>';
                             }
-                        ],
-                        initComplete: function () {
-                            $('.dataTables_filter input').addClass('form-control');
-                            $('[data-toggle="tooltip"]').tooltip();
                         }
-                    });
+                    ],
+                    order: [[0, 'desc']],
+                    language: {
+                        search: "",
+                        searchPlaceholder: "🔍 البحث...",
+                        sLengthMenu: "عرض _MENU_ سجل",
+                        info: "عرض _START_ إلى _END_ من إجمالي _TOTAL_ سجل",
+                        infoFiltered: "(تصفية من _MAX_ سجل)",
+                        infoEmpty: "لا توجد بيانات",
+                        zeroRecords: "لم يتم العثور على نتائج",
+                        paginate: { next: 'التالي', previous: 'السابق' }
+                    },
+                    dom: 'Bfrtip',
+                    buttons: [
+                        {
+                            extend: 'copy',
+                            text: '<i class="fa fa-copy"></i> نسخ',
+                            className: 'btn btn-sm buttons-copy',
+                            exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+                        },
+                        {
+                            extend: 'excel',
+                            text: '<i class="fa fa-file-excel-o"></i> إكسل',
+                            className: 'btn btn-sm buttons-excel',
+                            exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+                        },
+                        {
+                            extend: 'print',
+                            text: '<i class="fa fa-print"></i> طباعة',
+                            className: 'btn btn-sm buttons-print',
+                            exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+                        }
+                    ],
+                    initComplete: function () {
+                        $('.dataTables_filter input').addClass('form-control');
+                        $('[data-toggle="tooltip"]').tooltip();
+                    }
+                });
 
-                    $('input', oTable.table().header()).on('keyup', function () {
-                        var colIdx = $(this).closest('th').index();
-                        oTable.column(colIdx).search(this.value).draw();
-                    });
-                },
-                error: function(xhr, status, error) {
-                    console.error("حدث خطأ:", status, error);
-                    alert("حدث خطأ أثناء تحميل البيانات. الرجاء المحاولة مرة أخرى.");
-                }
-            });
+                $('input', oTable.table().header()).on('keyup', function () {
+                    var colIdx = $(this).closest('th').index();
+                    oTable.column(colIdx).search(this.value).draw();
+                });
+            },
+            error: function (xhr, status, error) {
+                console.error("حدث خطأ:", status, error);
+                alert("حدث خطأ أثناء تحميل البيانات. الرجاء المحاولة مرة أخرى.");
+            }
         });
+    });
     </script>
 }

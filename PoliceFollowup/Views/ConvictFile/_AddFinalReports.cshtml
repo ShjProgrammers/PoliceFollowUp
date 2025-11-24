@@ -116,12 +116,30 @@
                 <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
+                            <label class="control-label">رقم القضية</label>
+                            @Html.TextBoxFor(model => model.CaseNo, new { @class = "form-control is-invalid", @Required = "@Required" })
+                            @Html.ValidationMessageFor(model => model.CaseNo, "", new { @class = "text-danger" })
+                        </div>
+                    </div> 
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label class="control-label">نوع العقوبة</label>
+                            @Html.DropDownListFor(model => model.PunishmentType, new SelectList(ViewBag.MasterPunishmentType, "PunishmentTypeName", "PunishmentTypeName"), "يرجى الاختيار", new { @Id = "PunishmentType", @class = "form-control is-invalid", @Required = "@Required" })
+
+                            @Html.ValidationMessageFor(model => model.PunishmentType, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
                             <label class="control-label">جهة التنفيذ</label>
                             @Html.DropDownListFor(model => model.ImplementingAuthority, new SelectList(ViewBag.AuthorityMaster, "AuthorityName", "AuthorityName"), "يرجى الاختيار", new { @Id = "ImplementingAuthority", @class = "form-control is-invalid", @Required = "@Required" })
                             @Html.ValidationMessageFor(model => model.ImplementingAuthority, "", new { @class = "text-danger" })
 
                         </div>
                     </div>
+                   
+                </div>
+                <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
                             <label class="control-label">تاريخ التنفيذ</label>
@@ -138,32 +156,31 @@
 
                         </div>
                     </div>
-                </div>
-                <div class="row">
                     <div class="col-md-4">
                         <div class="form-group">
-                            <label class="control-label">رقم القضية</label>
-                            @Html.TextBoxFor(model => model.CaseNo, new { @class = "form-control is-invalid", @Required = "@Required" })
-                            @Html.ValidationMessageFor(model => model.CaseNo, "", new { @class = "text-danger" })
-                        </div>
-                    </div>
-
-
-
-                    <div class="col-md-8">
-                        <div class="form-group">
-                            <label class="control-label">موجز التقرير النهائي</label>
-                            <textarea class="form-control" rows="4" name="ReportSummary" placeholder="اكتب موجز التقرير هنا..."></textarea>
+                            <label class="control-label">الحالة النهائية</label>
+                            @Html.DropDownListFor(model => model.FinalStatus, new SelectList(ViewBag.MasterStatus, "StatusName", "StatusName"), "يرجى الاختيار", new { @Id = "FinalStatus", @class = "form-control" })
+                            @Html.ValidationMessageFor(model => model.FinalStatus, "", new { @class = "text-danger" })
                         </div>
                     </div>
                 </div>
-            </div>
+
+                    <div class="row">
+
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="control-label">موجز التقرير النهائي</label>
+                                <textarea class="form-control" rows="4" name="ReportSummary" placeholder="اكتب موجز التقرير هنا..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Top readonly row (summary) -->
                 <div class="row mt-3" style="font-size:small; display:none">
                     <input type="text" name="FileNo" value="@ViewBag.FinalReports.FileNo" />
+                    <input type="text" name="Signature" value="@ViewBag.FinalReports.Signature" />
 
-                    <input type="text" name="Status" value="@ViewBag.FinalReports.Status" class="form-control" />
 
                     <input type="datetime-local" name="CreatedDate" value="@((ViewBag.FinalReports.CreatedDate as DateTime?)?.ToString("yyyy-MM-ddTHH:mm"))" class="form-control bg-body-secondary" readonly />
                     <input type="text" name="CreatedBy" value="@ViewBag.FinalReports.CreatedBy" class="form-control bg-body-secondary" readonly />

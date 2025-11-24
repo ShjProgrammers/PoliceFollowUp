@@ -18,6 +18,11 @@ namespace SharedLayer.Models
         [Display(Name = "رقم القضية")]
         [Required(ErrorMessage = "هذا الحقل إجباري")]
         public string CaseNo { get; set; }
+        
+        
+        [Display(Name = "نوع العقوبة")]
+        [Required(ErrorMessage = "هذا الحقل إجباري")]
+        public string PunishmentType { get; set; }
 
         [Display(Name = "جهة التنفيذ")]
         [Required(ErrorMessage = "هذا الحقل إجباري")]
@@ -37,6 +42,12 @@ namespace SharedLayer.Models
 
         [Display(Name = "موجز التقرير النهائي")]
         public string ReportSummary { get; set; }
+
+        [Display(Name = "التوقيع")]
+        public string Signature { get; set; }
+        
+        [Display(Name = "الحالة النهائية")]
+        public string FinalStatus { get; set; }
 
 
         [Display(Name = "تم الانشاء بواسطة")]
@@ -59,6 +70,7 @@ namespace SharedLayer.Models
         public string EditNote { get; set; }
 
         [Display(Name = "الحالة")]
+
         public string Status { get; set; }
 
         [Display(Name = "تم الاعتماد بواسطة")]

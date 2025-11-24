@@ -61,12 +61,14 @@
     <Compile Include="MasterRepo\BlameRepo.cs" />
     <Compile Include="MasterRepo\DeviceNoRepo.cs" />
     <Compile Include="MasterRepo\DecisionRepo.cs" />
+    <Compile Include="MasterRepo\FinalStatusRepo.cs" />
     <Compile Include="MasterRepo\JudgmentSourceRepo.cs" />
     <Compile Include="MasterRepo\JudgmentTypeRepo.cs" />
     <Compile Include="MasterRepo\MonitoringAreaRepo.cs" />
     <Compile Include="MasterRepo\NationalityRepo.cs" />
     <Compile Include="MasterRepo\OfficerRepo.cs" />
     <Compile Include="MasterRepo\PlacesRepo.cs" />
+    <Compile Include="MasterRepo\PunishmentTypeRepo.cs" />
     <Compile Include="MasterRepo\ResidenceRepo.cs" />
     <Compile Include="MasterRepo\SupervisorRepo.cs" />
     <Compile Include="MasterRepo\VisitsRepo.cs" />

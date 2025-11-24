@@ -1,0 +1,405 @@
+﻿@model SharedLayer.UserModels.User
+
+@{
+    ViewBag.Title = "تسجيل الدخول";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title</title>
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="~/Content/Images/favicon.ico">
+    <style>
+        * {
+            font-family: 'Changa', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f7f6 0%, #ebe8e4 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow: auto;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 18px;
+            padding: 25px 30px;
+            box-shadow: 0 15px 40px rgba(129, 113, 94, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .login-box::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 5px;
+                background: linear-gradient(90deg, #81715e, #ab9e8f, #81715e);
+            }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+            .logo-container img {
+                max-width: 100px;
+                height: auto;
+                filter: drop-shadow(0 4px 8px rgba(0,0,0,0.1));
+            }
+
+        /* Hero-style title section matching home page */
+        .title-section {
+            background: linear-gradient(135deg, #81715e 0%, #ab9e8f 100%);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 20px rgba(129,113,94,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .title-section::before {
+                content: '';
+                position: absolute;
+                top: -30px;
+                right: -30px;
+                width: 120px;
+                height: 120px;
+                background: rgba(255,255,255,0.1);
+                border-radius: 50%;
+            }
+
+            .title-section h1 {
+                color: #fff;
+                font-size: 24px;
+                font-weight: 700;
+                margin-bottom: 5px;
+                position: relative;
+                z-index: 1;
+            }
+
+            .title-section p {
+                color: rgba(255,255,255,0.95);
+                font-size: 23px;
+                font-weight: 500;
+                position: relative;
+                z-index: 1;
+                margin: 0;
+            }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+            .form-group label {
+                font-weight: 600;
+                color: #444;
+                margin-bottom: 6px;
+                display: block;
+                font-size: 14px;
+            }
+
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 11px 14px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+            .form-control:focus {
+                border-color: #81715e;
+                box-shadow: 0 0 0 0.2rem rgba(129, 113, 94, 0.15);
+                background: white;
+            }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group-append {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 10;
+        }
+
+            .input-group-append .btn {
+                border-radius: 10px;
+                border: 2px solid #e9ecef;
+                border-right: none;
+                background: #f8f9fa;
+                color: #6c757d;
+                padding: 11px 14px;
+                transition: all 0.3s ease;
+            }
+
+                .input-group-append .btn:hover {
+                    background: #e9ecef;
+                    color: #81715e;
+                }
+
+        .login-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #81715e 0%, #6d5f4e 100%);
+            color: white;
+            border: none;
+            padding: 13px;
+            margin: 12px 0 10px 0;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(129, 113, 94, 0.2);
+        }
+
+            .login-btn:hover {
+                background: linear-gradient(135deg, #6d5f4e 0%, #5a4d3e 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(129, 113, 94, 0.3);
+            }
+
+            .login-btn:active {
+                transform: translateY(0);
+            }
+
+        .support-btn {
+            width: 100%;
+            border: 2px solid #81715e;
+            color: #81715e;
+            background: transparent;
+            padding: 11px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+            .support-btn:hover {
+                background: #81715e;
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(129, 113, 94, 0.25);
+            }
+
+        .error-alert {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-top: 12px;
+            border: none;
+            font-weight: 500;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.15);
+        }
+
+        footer {
+            background: linear-gradient(135deg, #6d5f4e 0%, #5a4d3e 100%);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .text-danger {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Animation */
+        .login-box {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .login-box {
+                margin: 10px;
+                padding: 20px 25px;
+                border-radius: 15px;
+            }
+
+            .title-section {
+                padding: 15px 18px;
+            }
+
+                .title-section h1 {
+                    font-size: 20px;
+                }
+
+                .title-section p {
+                    font-size: 13px;
+                }
+
+            .logo-container img {
+                max-width: 85px;
+            }
+
+            .form-group {
+                margin-bottom: 12px;
+            }
+
+            footer {
+                font-size: 12px;
+                padding: 12px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-content">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-12">
+                    <div class="login-container">
+                        <div class="login-box text-center">
+                            <div class="logo-container">
+                                <img src="~/Content/images/ShjpLogo (3).png" alt="Logo" class="img-fluid" />
+                            </div>
+
+                            <!-- Title section matching home page style -->
+                            <div class="title-section">
+                                <h1>نظام المتابعة الشرطية</h1>
+                                <p>العقوبات الخضراء</p>
+                            </div>
+
+                            @using (Html.BeginForm())
+                            {
+                                @Html.AntiForgeryToken()
+                                <div class="form-group text-right">
+                                    <label class="text-right">الرقـم العسكـري</label>
+
+                                    @Html.EditorFor(model => model.UserName, new { htmlAttributes = new { @class = "form-control", @placeholder = "الرقم العسكري" } })
+                                    @Html.ValidationMessageFor(model => model.UserName, "", new { @class = "text-danger" })
+                                </div>
+
+                                <div class="form-group text-right">
+                                    <label class="text-right">رمز الـمرور</label>
+                                    <div class="input-group">
+                                        @Html.TextBoxFor(model => model.PasswordHash, new
+                                        {
+                                            @class = "form-control",
+                                            @placeholder = "رمز المرور",
+                                            type = "password",
+                                            id = "PasswordInput",
+                                            style = "padding-left: 55px;"
+                                        })
+                                        <div class="input-group-append">
+                                            <button class="btn" type="button" onclick="togglePassword()" tabindex="-1">
+                                                <i id="toggleIcon" class="fa-solid fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    @Html.ValidationMessageFor(model => model.PasswordHash, "", new { @class = "text-danger" })
+                                </div>
+
+                                <input type="submit" value="تسجيل الدخول" class="login-btn" />
+
+                                <a href="https://dsd.shjpolice.gov.ae/complain" class="support-btn">
+                                    <i class="fas fa-headset"></i>
+                                    الدعم الفني
+                                </a>
+
+                                if (ViewBag.error != null)
+                                {
+                                    <div class="error-alert mt-3">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        @ViewBag.error
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        تصميم و تطوير إدارة الخدمات الرقمية - قسم البرامج والحلول الرقمية
+    </footer>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById("PasswordInput");
+            const icon = document.getElementById("toggleIcon");
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        // Add some interactive feedback
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputs = document.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function () {
+                    this.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', function () {
+                    this.parentElement.classList.remove('focused');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

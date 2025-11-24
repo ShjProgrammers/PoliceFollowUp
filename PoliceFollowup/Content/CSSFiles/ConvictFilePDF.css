@@ -1,0 +1,348 @@
+﻿/* File: Content/CSSFiles/ConvictFilePDF.css */
+
+/* ==================== PDF Specific Styles ==================== */
+.pdf-page {
+    background: white;
+    padding: 30px;
+    font-family: 'Arial', sans-serif;
+    direction: rtl;
+    text-align: right;
+    min-height: 297mm;
+    width: 210mm;
+}
+
+/* ==================== PDF Header ==================== */
+.pdf-header {
+    border-bottom: 3px solid #81715e;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-logo img {
+    width: 60px;
+    height: 60px;
+}
+
+.header-title {
+    flex: 1;
+    text-align: center;
+}
+
+    .header-title h2 {
+        color: #81715e;
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0 0 5px 0;
+    }
+
+    .header-title p {
+        color: #666;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.header-date {
+    text-align: left;
+    font-size: 12px;
+    color: #666;
+}
+
+    .header-date p {
+        margin: 2px 0;
+    }
+
+/* ==================== PDF Sections ==================== */
+.pdf-section {
+    margin-bottom: 25px;
+    page-break-inside: avoid;
+}
+
+.section-title {
+    background: linear-gradient(135deg, #81715e 0%, #ab9e8f 100%);
+    color: white;
+    padding: 10px 15px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+/* ==================== PDF Table ==================== */
+.pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+    .pdf-table tr {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+        .pdf-table tr:last-child {
+            border-bottom: 2px solid #81715e;
+        }
+
+    .pdf-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+.label-cell {
+    font-weight: 600;
+    color: #6b5f50;
+    width: 25%;
+    background-color: #f9f7f5;
+}
+
+.value-cell {
+    color: #333;
+    width: 25%;
+}
+
+/* ==================== Status Badges ==================== */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-active {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.status-pending {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.status-inactive {
+    background-color: #29579d;
+    color: #fff;
+}
+
+.status-signed {
+    background-color: #17a2b8;
+    color: #fff;
+}
+
+.status-cancel {
+    background-color: #ef2828;
+    color: #fff;
+}
+
+.status-inprocess {
+    background-color: #e0782d;
+    color: #fff;
+}
+
+/* ==================== Pledge/Note Text ==================== */
+.pledge-text {
+    background-color: #fff8e6;
+    border: 1px dashed #d6b98a;
+    border-radius: 8px;
+    padding: 15px;
+    line-height: 2;
+    font-size: 13px;
+    color: #5a5248;
+}
+
+    .pledge-text p {
+        margin: 0;
+    }
+
+    .pledge-text strong {
+        color: #81715e;
+        font-weight: bold;
+    }
+
+/* ==================== Red Box for Warning ==================== */
+.red-box {
+    background: #fbe4de;
+    border: 1px dashed #fbaeaa;
+    border-radius: 8px;
+    padding: 15px;
+    line-height: 2;
+    font-size: 13px;
+    color: #c20f0f;
+    margin-top: 15px;
+}
+
+    .red-box strong {
+        font-weight: bold;
+    }
+
+/* ==================== Signature ==================== */
+.signature-container {
+    text-align: center;
+    padding: 20px;
+    border: 2px solid #81715e;
+    border-radius: 8px;
+    background-color: #fafafa;
+    margin-top: 15px;
+}
+
+.signature-image {
+    max-width: 300px;
+    max-height: 150px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    background: white;
+    border-radius: 5px;
+    margin: 10px auto;
+    display: block;
+}
+
+.signature-name {
+    font-size: 14px;
+    color: #6b5f50;
+    font-weight: 600;
+    margin: 10px 0 0 0;
+}
+
+/* ==================== PDF Footer ==================== */
+.pdf-footer {
+    border-top: 2px solid #81715e;
+    padding-top: 15px;
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: #666;
+}
+
+    .pdf-footer p {
+        margin: 3px 0;
+    }
+
+/* ==================== Procedure Summary Highlight ==================== */
+.procedure-summary {
+    background: linear-gradient(135deg, #f8f6f4 0%, #f0ebe6 100%);
+    border: 2px solid #81715e;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+    .procedure-summary h3 {
+        color: #81715e;
+        font-size: 18px;
+        font-weight: bold;
+        margin: 0 0 15px 0;
+        text-align: center;
+    }
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.summary-item {
+    background: white;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #e0dbd5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.summary-label {
+    color: #6b5f50;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.summary-value {
+    color: #81715e;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.summary-total {
+    grid-column: 1 / -1;
+    background: #81715e;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    text-align: center;
+    padding: 15px;
+}
+
+/* ==================== Print Styles ==================== */
+@media print {
+    .pdf-page {
+        padding: 20mm;
+        margin: 0;
+    }
+
+    .pdf-section {
+        page-break-inside: avoid;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .header-date {
+        text-align: left;
+    }
+}
+
+/* ==================== Responsive Adjustments ==================== */
+@media screen and (max-width: 768px) {
+    .pdf-page {
+        padding: 15px;
+        width: 100%;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .header-logo,
+    .header-date {
+        margin-bottom: 10px;
+    }
+
+    .pdf-table td {
+        font-size: 11px;
+        padding: 6px;
+    }
+
+    .section-title {
+        font-size: 14px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+    /* Page break for second page */
+    .pdf-page-break {
+        page-break-before: always;
+        height: 0;
+        margin: 0;
+        padding: 0;
+    }
+
+    @media print {
+        .pdf-page-break {
+            page-break-before: always;
+            display: block;
+            height: 0;
+        }
+    }
+}

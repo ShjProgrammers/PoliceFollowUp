@@ -60,7 +60,6 @@
                 z-index: 1;
             }
 
-
             .page-header img {
                 position: relative;
                 z-index: 1;
@@ -186,16 +185,16 @@
         <table id="TableId" class="display border-0 nowrap" style="width:100%;font-size:smaller">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ReportID)</th>
-                    <th>@Html.DisplayNameFor(model => model.FileNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.StatusType)</th>
-                    <th>@Html.DisplayNameFor(model => model.Decision)</th>
-                    <th>@Html.DisplayNameFor(model => model.JudgmentSource)</th>
-                    <th>@Html.DisplayNameFor(model => model.StartDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.EndDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.Status)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedBy)</th>
+                    <th>رقم التقرير</th>
+                    <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
+                    <th>نوع الحالة</th>
+                    <th>القرار</th>
+                    <th>مصدر الحكم</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>أنشئ بواسطة</th>
                     <th>التفاصيل</th>
                 </tr>
             </thead>
@@ -271,44 +270,48 @@
                         columns: [
                             {
                                 data: "ReportID",
-                                width: "5%",
+                                width: "6%",
                                 className: "text-center"
                             },
                             {
                                 data: "FileNo",
-                                width: "9%",
+                                width: "7%",
                                 className: "text-center"
                             },
                             {
+                                data: "Name",
+                                width: "11%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "UnifiedNo",
+                                width: "9%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
                                 data: "StatusType",
-                                width: "10%",
+                                width: "11%",
                                 className: "text-center"
                             },
                             {
                                 data: "Decision",
-                                width: "12%",
+                                width: "13%",
                                 className: "text-center"
                             },
                             {
                                 data: "JudgmentSource",
-                                width: "10%",
+                                width: "11%",
                                 className: "text-center"
                             },
                             {
-                                data: "StartDate",
-                                width: "8%",
-                                className: "text-center",
-                                render: function (d, t) { return renderDateCell(d, t); }
-                            },
-                            {
-                                data: "EndDate",
-                                width: "8%",
-                                className: "text-center",
-                                render: function (d, t) { return renderDateCell(d, t); }
-                            },
-                            {
                                 data: "Status",
-                                width: "8%",
+                                width: "10%",
                                 className: "text-center",
                                 render: function (data, type, row) {
                                     if (type !== 'display') return data;
@@ -319,21 +322,9 @@
                             },
                             {
                                 data: "CreatedDate",
-                                width: "8%",
+                                width: "9%",
                                 className: "text-center",
-                                render: function (data, type) {
-                                    if (type === 'display' || type === 'filter') {
-                                        var match = data && data.match(/\/Date\((\d+)\)\//);
-                                        if (match) {
-                                            var date = new Date(parseInt(match[1], 10));
-                                            return date.getFullYear() + '-' +
-                                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
-                                                String(date.getDate()).padStart(2, '0');
-                                        }
-                                        return "تاريخ غير صحيح";
-                                    }
-                                    return data;
-                                }
+                                render: renderDateCell
                             },
                             {
                                 data: "CreatedBy",
@@ -342,8 +333,9 @@
                             },
                             {
                                 data: null,
-                                width: "5%",
+                                width: "6%",
                                 className: "text-center",
+                                orderable: false,
                                 render: function (data, type, row) {
                                     return '<a href="/ReceiveCase/ReceiveCaseDetails/' + row.ReportID + '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" style="text-decoration:none">' +
                                            '<img src="/Content/images/View.png" width="26" style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" onmouseout="this.style.transform=\'scale(1)\'" /> ' +
@@ -370,17 +362,26 @@
                             {
                                 extend: 'copy',
                                 text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
+                                className: 'btn btn-sm buttons-copy',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             },
                             {
                                 extend: 'excel',
                                 text: '<i class="fa fa-file-excel-o"></i> إكسل',
-                                className: 'btn btn-sm buttons-excel'
+                                className: 'btn btn-sm buttons-excel',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             },
                             {
                                 extend: 'print',
                                 text: '<i class="fa fa-print"></i> طباعة',
-                                className: 'btn btn-sm buttons-print'
+                                className: 'btn btn-sm buttons-print',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             }
                         ],
                         initComplete: function () {
@@ -396,6 +397,7 @@
                 },
                 error: function (xhr, status, error) {
                     console.error("حدث خطأ:", status, error);
+                    alert("حدث خطأ أثناء تحميل البيانات. الرجاء المحاولة مرة أخرى.");
                 }
             });
         });

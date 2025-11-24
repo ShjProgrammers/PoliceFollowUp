@@ -1,0 +1,181 @@
+﻿/* PDF Specific Styles for Receive Case */
+.pdf-page {
+    background: white;
+    padding: 30px;
+    font-family: 'Arial', sans-serif;
+    direction: rtl;
+    text-align: right;
+}
+
+/* PDF Header */
+.pdf-header {
+    border-bottom: 3px solid #81715e;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-logo img {
+    width: 60px;
+    height: 60px;
+}
+
+.header-title {
+    flex: 1;
+    text-align: center;
+}
+
+    .header-title h2 {
+        color: #81715e;
+        font-size: 24px;
+        font-weight: bold;
+        margin: 0 0 5px 0;
+    }
+
+    .header-title p {
+        color: #666;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.header-date {
+    text-align: left;
+    font-size: 12px;
+    color: #666;
+}
+
+    .header-date p {
+        margin: 2px 0;
+    }
+
+/* PDF Sections */
+.pdf-section {
+    margin-bottom: 25px;
+    page-break-inside: avoid;
+}
+
+.section-title {
+    background: linear-gradient(135deg, #81715e 0%, #ab9e8f 100%);
+    color: white;
+    padding: 10px 15px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+/* PDF Table */
+.pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+    .pdf-table tr {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .pdf-table td {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+.label-cell {
+    font-weight: 600;
+    color: #6b5f50;
+    width: 25%;
+    background-color: #f9f7f5;
+}
+
+.value-cell {
+    color: #333;
+    width: 25%;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.status-active {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.status-pending {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.status-inactive {
+    background-color: #29579d;
+    color: #fff;
+}
+
+.status-cancel {
+    background-color: #ef2828;
+    color: #fff;
+}
+
+.status-inprocess {
+    background-color: #e0782d;
+    color: #fff;
+}
+
+/* Description/Notes Text */
+.description-text {
+    background-color: #fff8e6;
+    border: 1px dashed #d6b98a;
+    border-radius: 8px;
+    padding: 15px;
+    line-height: 2;
+    font-size: 13px;
+    color: #5a5248;
+}
+
+    .description-text p {
+        margin: 0;
+    }
+
+    .description-text strong {
+        color: #81715e;
+        font-weight: bold;
+    }
+
+/* PDF Footer */
+.pdf-footer {
+    border-top: 2px solid #81715e;
+    padding-top: 15px;
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: #666;
+}
+
+    .pdf-footer p {
+        margin: 3px 0;
+    }
+
+/* Print Styles */
+@media print {
+    .pdf-page {
+        padding: 20px;
+    }
+
+    .pdf-section {
+        page-break-inside: avoid;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+}

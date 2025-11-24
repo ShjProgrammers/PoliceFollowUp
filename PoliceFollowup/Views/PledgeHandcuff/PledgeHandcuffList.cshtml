@@ -59,7 +59,6 @@
                 z-index: 1;
             }
 
-
             .page-header img {
                 position: relative;
                 z-index: 1;
@@ -68,6 +67,7 @@
                 padding: 8px;
                 border-radius: 10px;
             }
+
         /* Table Styles */
         table.dataTable thead th {
             background-color: #81715e !important;
@@ -117,6 +117,36 @@
                 outline: none !important;
             }
 
+        /* Status Badge Styles */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .status-inactive {
+            background-color: #29579d;
+            color: #fff;
+        }
+
+        .status-signed {
+            background-color: #17a2b8;
+            color: #fff;
+        }
+
+        .status-active {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .status-pending {
+            background-color: #e6af08;
+            color: #fff;
+        }
+
         @@media print {
             @@page {
                 size: A3 landscape;
@@ -148,13 +178,16 @@
         <table id="TableId" class="display border-0 nowrap" style="width:100%;font-size:smaller">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.ReportID)</th>
-                    <th>@Html.DisplayNameFor(model => model.FileNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.CaseNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.JudgmentIssued)</th>
-                    <th>@Html.DisplayNameFor(model => model.DeviceNo)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedDate)</th>
-                    <th>@Html.DisplayNameFor(model => model.CreatedBy)</th>
+                    <th>رقم التقرير</th>
+                    <th>رقم الملف</th>
+                    <th>الاسم</th>
+                    <th>الرقم الموحد</th>
+                    <th>رقم القضية</th>
+                    <th>الحكم الصادر</th>
+                    <th>رقم الجهاز</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الإنشاء</th>
+                    <th>أنشئ بواسطة</th>
                     <th>التفاصيل</th>
                 </tr>
             </thead>
@@ -186,6 +219,66 @@
     <script src="~/Scripts/mainScripts/InfoSourceDT.js"></script>
     <script type="text/javascript">
         $(document).ready(function () {
+            // Reusable date formatting function with null handling
+            function formatDateColumn(defaultText) {
+                return function(data, type, row) {
+                    if (type === 'display' || type === 'filter') {
+                        if (!data || data === null) {
+                            return defaultText || "";
+                        }
+
+                        var match = data.match(/\/Date\((\d+)\)\//);
+                        if (match) {
+                            var date = new Date(parseInt(match[1], 10));
+                            var year = date.getFullYear();
+                            var month = String(date.getMonth() + 1).padStart(2, '0');
+                            var day = String(date.getDate()).padStart(2, '0');
+                            return year + '-' + month + '-' + day;
+                        }
+
+                        try {
+                            var date = new Date(data);
+                            if (!isNaN(date.getTime())) {
+                                var year = date.getFullYear();
+                                var month = String(date.getMonth() + 1).padStart(2, '0');
+                                var day = String(date.getDate()).padStart(2, '0');
+                                return year + '-' + month + '-' + day;
+                            }
+                        } catch(e) {
+                            // Continue to return invalid date message
+                        }
+
+                        return "تاريخ غير صالح";
+                    }
+                    return data;
+                };
+            }
+
+            // Status rendering function
+            function renderStatus(data, type, row) {
+                if (type === 'display') {
+                    var statusClass = '';
+                    var statusText = data || 'غير محدد';
+
+                    switch(data) {
+                        case 'جديد':
+                            statusClass = 'status-inactive';
+                            break;
+                        case 'تم التوقيع على التعهد':
+                            statusClass = 'status-signed';
+                            break;
+                        case 'تم التعديل':
+                            statusClass = 'status-pending';
+                            break;
+                        default:
+                            statusClass = 'status-active';
+                    }
+
+                    return '<span class="status-badge ' + statusClass + '">' + statusText + '</span>';
+                }
+                return data;
+            }
+
             var oTable;
             $.ajax({
                 url: "@Url.Action("GetListOfPledgeHandcuffJson", "PledgeHandcuff")",
@@ -198,61 +291,73 @@
                         columns: [
                             {
                                 data: "ReportID",
-                                width: "7%",
+                                width: "6%",
                                 className: "text-center"
                             },
                             {
                                 data: "FileNo",
-                                width: "12%",
+                                width: "7%",
                                 className: "text-center"
                             },
                             {
+                                data: "Name",
+                                width: "11%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
+                                data: "UnifiedNo",
+                                width: "9%",
+                                className: "text-center",
+                                render: function(data, type, row) {
+                                    return data || "-";
+                                }
+                            },
+                            {
                                 data: "CaseNo",
-                                width: "12%",
+                                width: "9%",
                                 className: "text-center"
                             },
                             {
                                 data: "JudgmentIssued",
-                                width: "15%",
+                                width: "11%",
                                 className: "text-center"
                             },
                             {
                                 data: "DeviceNo",
-                                width: "10%",
+                                width: "8%",
                                 className: "text-center"
                             },
                             {
-                                data: "CreatedDate",
+                                data: "Status",
                                 width: "10%",
                                 className: "text-center",
-                                render: function (data, type, row) {
-                                    if (type === 'display' || type === 'filter') {
-                                        var match = data.match(/\/Date\((\d+)\)\//);
-                                        if (match) {
-                                            var date = new Date(parseInt(match[1], 10));
-                                            var formattedDate = date.getFullYear() + '-' +
-                                                String(date.getMonth() + 1).padStart(2, '0') + '-' +
-                                                String(date.getDate()).padStart(2, '0');
-                                            return formattedDate;
-                                        }
-                                        return "تاريخ غير صحيح";
-                                    }
-                                    return data;
-                                }
+                                render: renderStatus
+                            },
+                            {
+                                data: "CreatedDate",
+                                width: "9%",
+                                className: "text-center",
+                                render: formatDateColumn("")
                             },
                             {
                                 data: "CreatedBy",
-                                width: "13%",
+                                width: "10%",
                                 className: "text-center"
                             },
                             {
                                 data: null,
-                                width: "7%",
+                                width: "6%",
                                 className: "text-center",
+                                orderable: false,
                                 render: function (data, type, row) {
-                                    return '<a href="/PledgeHandcuff/PledgeHandcuffDetails/' + row.ReportID + '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" style="text-decoration:none">' +
-                                           '<img src="/Content/images/View.png" width="26" style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" onmouseout="this.style.transform=\'scale(1)\'" /> ' +
-                                           '</a>';
+                                    return '<a href="/PledgeHandcuff/PledgeHandcuffDetails/' + row.ReportID +
+                                           '" target="_blank" data-toggle="tooltip" data-placement="left" title="عرض التفاصيل" ' +
+                                           'style="text-decoration:none"><img src="/Content/images/View.png" width="26" ' +
+                                           'style="transition: transform 0.2s;" onmouseover="this.style.transform=\'scale(1.1)\'" ' +
+                                           'onmouseout="this.style.transform=\'scale(1)\'" /> </a>';
                                 }
                             }
                         ],
@@ -275,17 +380,26 @@
                             {
                                 extend: 'copy',
                                 text: '<i class="fa fa-copy"></i> نسخ',
-                                className: 'btn btn-sm buttons-copy'
+                                className: 'btn btn-sm buttons-copy',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             },
                             {
                                 extend: 'excel',
                                 text: '<i class="fa fa-file-excel-o"></i> إكسل',
-                                className: 'btn btn-sm buttons-excel'
+                                className: 'btn btn-sm buttons-excel',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             },
                             {
                                 extend: 'print',
                                 text: '<i class="fa fa-print"></i> طباعة',
-                                className: 'btn btn-sm buttons-print'
+                                className: 'btn btn-sm buttons-print',
+                                exportOptions: {
+                                    columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                                }
                             }
                         ],
                         initComplete: function () {
@@ -301,6 +415,7 @@
                 },
                 error: function(xhr, status, error) {
                     console.error("حدث خطأ:", status, error);
+                    alert("حدث خطأ أثناء تحميل البيانات. الرجاء المحاولة مرة أخرى.");
                 }
             });
         });
