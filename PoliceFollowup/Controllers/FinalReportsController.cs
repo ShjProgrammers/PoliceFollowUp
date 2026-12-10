@@ -24,6 +24,7 @@ namespace PoliceFollowup.Controllers
         readonly AuthorityRepo MasterAth = new AuthorityRepo();
         readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
         readonly PunishmentTypeRepo MasterPT = new PunishmentTypeRepo();
+        readonly FinalStatusRepo MasterFS = new FinalStatusRepo();
 
         #endregion
 
@@ -75,6 +76,7 @@ namespace PoliceFollowup.Controllers
         {
             ViewBag.AuthorityMaster = await MasterAth.GetListAuthorityAsync();
             ViewBag.MasterPunishmentType = await MasterPT.GetListPunishmentTypeAsync();
+            ViewBag.MasterStatus = await MasterFS.GetListFinalStatusAsync();
 
 
             var FinalReports = await FRRepo.GetFinalReportsByIdAsync(id);

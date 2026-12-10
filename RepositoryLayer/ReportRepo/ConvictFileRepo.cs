@@ -43,6 +43,45 @@ namespace RepositoryLayer.ReportRepo
         }
         #endregion
 
+        #region Get ConvictFiles By Authority (External API)
+        public async Task<List<ConvictFileDTO>> GetConvictFilesByAuthorityAsync(string authorityPattern, DateTime? updatedSince, string verdict = null)
+        {
+            IDbDataParameter[] parameters =
+            {
+                new SqlParameter("@AuthorityPattern", authorityPattern),
+                new SqlParameter("@UpdatedSince", updatedSince ?? (object)DBNull.Value),
+                new SqlParameter("@Verdict", string.IsNullOrWhiteSpace(verdict) ? (object)DBNull.Value : verdict.Trim())
+            };
+            DataTable dt = await _helper.GetDataTableAsync("[dbo].[SP_ConvictFile_GetByAuthority]", parameters);
+            var list = new List<ConvictFileDTO>();
+
+            foreach (DataRow dr in dt.Rows)
+            {
+                list.Add(new ConvictFileDTO
+                {
+                    ReportID = Convert.ToInt32(dr["ReportID"]),
+                    Name = Convert.ToString(dr["Name"]),
+                    Gender = Convert.ToString(dr["Gender"]),
+                    Nationality = Convert.ToString(dr["Nationality"]),
+                    BirthDate = dr["BirthDate"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(dr["BirthDate"]) : null,
+                    EmiratesID = dr["EmiratesID"] != DBNull.Value ? Convert.ToString(dr["EmiratesID"]) : null,
+                    Phone = dr["Phone"] != DBNull.Value ? Convert.ToString(dr["Phone"]) : null,
+                    Attachments = dr["Attachments"] != DBNull.Value ? Convert.ToString(dr["Attachments"]) : null,
+                    Notes = dr["Notes"] != DBNull.Value ? Convert.ToString(dr["Notes"]) : null,
+                    GuardianName = dt.Columns.Contains("GuardianName") && dr["GuardianName"] != DBNull.Value ? Convert.ToString(dr["GuardianName"]) : null,
+                    GuardianPhone = dt.Columns.Contains("GuardianPhone") && dr["GuardianPhone"] != DBNull.Value ? Convert.ToString(dr["GuardianPhone"]) : null,
+                    Email = dt.Columns.Contains("Email") && dr["Email"] != DBNull.Value ? Convert.ToString(dr["Email"]) : null,
+                    NameEn = dt.Columns.Contains("NameEn") && dr["NameEn"] != DBNull.Value ? Convert.ToString(dr["NameEn"]) : null,
+                    Judgment = dt.Columns.Contains("ReceiveCaseJudgment") && dr["ReceiveCaseJudgment"] != DBNull.Value ? Convert.ToString(dr["ReceiveCaseJudgment"]) : null,
+                    CreatedDate = dr["CreatedDate"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(dr["CreatedDate"]) : null,
+                    EditDate = dr["EditDate"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(dr["EditDate"]) : null
+                });
+            }
+
+            return list;
+        }
+        #endregion
+
         #region Add ConvictFile
         public async Task AddConvictFileAsync(ConvictFileDTO convictFile)
         {
@@ -73,6 +112,11 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@ApprovedBy", convictFile.ApprovedBy),
                 new SqlParameter("@ApproveDate", convictFile.ApproveDate ?? (object)DBNull.Value),
                 new SqlParameter("@ApproveNotes", convictFile.ApproveNotes),
+                new SqlParameter("@Judgment", convictFile.Judgment ?? (object)DBNull.Value),
+                new SqlParameter("@GuardianName", convictFile.GuardianName ?? (object)DBNull.Value),
+                new SqlParameter("@GuardianPhone", convictFile.GuardianPhone ?? (object)DBNull.Value),
+                new SqlParameter("@Email", convictFile.Email ?? (object)DBNull.Value),
+                new SqlParameter("@NameEn", convictFile.NameEn ?? (object)DBNull.Value),
             };
 
             await _helper.ExecuteNonQueryAsync("[dbo].[SP_ConvictFile_Add]", parameters);
@@ -120,7 +164,12 @@ namespace RepositoryLayer.ReportRepo
                     Status = dr["Status"] != DBNull.Value ? Convert.ToString(dr["Status"]) : null,
                     ApprovedBy = dr["ApprovedBy"] != DBNull.Value ? Convert.ToString(dr["ApprovedBy"]) : null,
                     ApproveDate = dr["ApproveDate"] != DBNull.Value ? (DateTime?)Convert.ToDateTime(dr["ApproveDate"]) : null,
-                    ApproveNotes = dr["ApproveNotes"] != DBNull.Value ? Convert.ToString(dr["ApproveNotes"]) : null
+                    ApproveNotes = dr["ApproveNotes"] != DBNull.Value ? Convert.ToString(dr["ApproveNotes"]) : null,
+                    Judgment = dt.Columns.Contains("Judgment") && dr["Judgment"] != DBNull.Value ? Convert.ToString(dr["Judgment"]) : null,
+                    GuardianName = dt.Columns.Contains("GuardianName") && dr["GuardianName"] != DBNull.Value ? Convert.ToString(dr["GuardianName"]) : null,
+                    GuardianPhone = dt.Columns.Contains("GuardianPhone") && dr["GuardianPhone"] != DBNull.Value ? Convert.ToString(dr["GuardianPhone"]) : null,
+                    Email = dt.Columns.Contains("Email") && dr["Email"] != DBNull.Value ? Convert.ToString(dr["Email"]) : null,
+                    NameEn = dt.Columns.Contains("NameEn") && dr["NameEn"] != DBNull.Value ? Convert.ToString(dr["NameEn"]) : null
 
                 };
             }
@@ -160,6 +209,11 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@ApprovedBy", convictFile.ApprovedBy),
                 new SqlParameter("@ApproveDate", convictFile.ApproveDate ?? (object)DBNull.Value),
                 new SqlParameter("@ApproveNotes", convictFile.ApproveNotes),
+                new SqlParameter("@Judgment", convictFile.Judgment ?? (object)DBNull.Value),
+                new SqlParameter("@GuardianName", convictFile.GuardianName ?? (object)DBNull.Value),
+                new SqlParameter("@GuardianPhone", convictFile.GuardianPhone ?? (object)DBNull.Value),
+                new SqlParameter("@Email", convictFile.Email ?? (object)DBNull.Value),
+                new SqlParameter("@NameEn", convictFile.NameEn ?? (object)DBNull.Value),
             };
 
             await _helper.ExecuteNonQueryAsync("[dbo].[SP_ConvictFile_Update]", parameters);

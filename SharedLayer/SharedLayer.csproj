@@ -80,6 +80,7 @@
     <Compile Include="Master\OfficerDTO.cs" />
     <Compile Include="Master\PlacesDTO.cs" />
     <Compile Include="Master\PunishmentTypeDTO.cs" />
+    <Compile Include="Master\VerdictDTO.cs" />
     <Compile Include="Master\ResidenceDTO.cs" />
     <Compile Include="Master\SupervisorDTO.cs" />
     <Compile Include="Master\VisitsDTO.cs" />
@@ -96,6 +97,7 @@
     <Compile Include="Models\CommunityServiceDTO.cs" />
     <Compile Include="Models\CommunityServicePledgeDTO.cs" />
     <Compile Include="Models\ConvictFileDTO.cs" />
+    <Compile Include="Models\MoiPersonDTO.cs" />
     <Compile Include="Models\ElectronicMonitoringDTO.cs" />
     <Compile Include="Models\FinalReportsDTO.cs" />
     <Compile Include="Models\PledgeHandcuffDTO.cs" />

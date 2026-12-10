@@ -1,0 +1,101 @@
+﻿@model SharedLayer.Models.ConvictFileDTO
+@* استرجاع بيانات المحكوم من نظام الهوية (MOI) — عمود داخل الصف الأول في شاشتي الإضافة والتعديل *@
+
+<style>
+    .eid-wrap { display: flex; gap: 6px; }
+    .eid-wrap .form-control { flex: 1; min-width: 0; }
+    .eid-btn { padding: 0 14px; background: #7b6a58; color: #fff; border: none; border-radius: 6px; white-space: nowrap; font-size: 13px; }
+    .eid-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .eid-msg { display: none; margin-top: 6px; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; border-right: 4px solid transparent; }
+    .eid-msg.show { display: block; }
+    .eid-msg.is-loading { background: #eff6ff; color: #1d4ed8; border-right-color: #3b82f6; }
+    .eid-msg.is-success { background: #f0fdf4; color: #15803d; border-right-color: #22c55e; }
+    .eid-msg.is-error { background: #fef2f2; color: #b91c1c; border-right-color: #ef4444; }
+    .field-filled, .field-filled:focus { background: #f0fdf4 !important; border-color: #86efac !important; }
+    .field-locked { cursor: not-allowed; }
+</style>
+
+<div class="col-md-4">
+        <label class="control-label">استرجاع من نظام الهوية</label>
+        <div class="eid-wrap">
+            @Html.TextBoxFor(model => model.EmiratesID, new { id = "EmiratesID", @class = "form-control", placeholder = "784XXXXXXXXXXXX", maxlength = "20", inputmode = "numeric", autocomplete = "off" })
+            <button type="button" id="eidLookupBtn" class="eid-btn" onclick="eidLookup()" title="استرجاع البيانات من نظام الهوية">
+                <i class="fa fa-search"></i> استرجاع
+            </button>
+        </div>
+        <div id="eidMsg" class="eid-msg" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+    function eidSetMsg(type, text) {
+        var m = document.getElementById('eidMsg');
+        m.className = 'eid-msg' + (type ? ' show is-' + type : '');
+        m.textContent = text || '';
+    }
+
+    // lock = true → value came from MOI and can't be edited (readonly still submits with the form)
+    function eidFill(id, value, lock) {
+        if (!value) return;
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.value = value;
+        if (lock) { el.readOnly = true; el.classList.add('field-locked'); el.title = 'مسترجع من نظام الهوية — لا يمكن تعديله'; }
+        el.classList.remove('is-invalid');
+        el.classList.add('field-filled');
+        if (window.jQuery) jQuery(el).trigger('change');
+    }
+
+    function eidLookup() {
+        var eid = (document.getElementById('EmiratesID').value || '').replace(/\D/g, '');
+        if (eid.length !== 15) { eidSetMsg('error', 'رقم الهوية يجب أن يكون 15 رقم'); return; }
+
+        var btn = document.getElementById('eidLookupBtn');
+        btn.disabled = true;
+        eidSetMsg('loading', 'جاري الاسترجاع من نظام الهوية...');
+
+        fetch('@Url.Action("LookupPersonByEid", "ConvictFile")?emirateId=' + encodeURIComponent(eid), { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d.ok) { eidSetMsg('error', d.error || 'تعذر الاسترجاع من نظام الهوية'); return; }
+                eidFill('EmiratesID', d.eid || eid);     // the lookup box itself — stays editable for a new search
+                eidFill('Name', d.name, true);
+                eidFill('NameEn', d.nameEn, true);
+                eidFill('BirthDate', d.dateOfBirth, true);   // triggers the age calculation
+                eidFill('UnifiedNo', d.unifiedNumber, true);
+                eidFill('Nationality', d.nationality, true);
+                eidFill('Phone', d.phone);                   // phone stays editable
+                if (d.gender) {
+                    var g = /^(m|male|ذكر)$/i.test(d.gender) ? 'ذكر' : (/^(f|female|أنثى|انثى)$/i.test(d.gender) ? 'أنثى' : '');
+                    eidFill('Gender', g);
+                }
+                eidSetMsg('success', 'تم استرجاع البيانات من نظام الهوية — يرجى مراجعتها قبل الحفظ');
+            })
+            .catch(function () { eidSetMsg('error', 'تعذر الاتصال بالخادم'); })
+            .finally(function () { btn.disabled = false; });
+    }
+
+    // guardian name/number become required when the age is under 18
+    function toggleGuardianRequired() {
+        var age = parseInt((document.getElementById('Age') || {}).value, 10);
+        var minor = !isNaN(age) && age < 18;
+        ['GuardianName', 'GuardianPhone'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.required = minor;
+            el.classList.toggle('is-invalid', minor && !el.value);
+        });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        // jQuery binding so it also fires when the MOI lookup fills the birth date
+        jQuery(document).on('change input blur', '#BirthDate', function () { setTimeout(toggleGuardianRequired, 0); });
+        ['GuardianName', 'GuardianPhone'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('input', toggleGuardianRequired);
+        });
+        toggleGuardianRequired();
+    });
+
+    document.getElementById('EmiratesID').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); eidLookup(); }
+    });
+</script>

@@ -16,6 +16,10 @@
                 <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.FakeName) ? "-" : Model.FakeName)</td>
             </tr>
             <tr>
+                <td class="label-cell">الاسم بالإنجليزي</td>
+                <td class="value-cell" colspan="3" dir="ltr">@(string.IsNullOrWhiteSpace(Model.NameEn) ? "-" : Model.NameEn)</td>
+            </tr>
+            <tr>
                 <td class="label-cell">الجنس</td>
                 <td class="value-cell">@Model.Gender</td>
                 <td class="label-cell">الجنسية</td>
@@ -60,14 +64,25 @@
                 <td class="label-cell">رقم الهاتف</td>
                 <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.Phone) ? "-" : Model.Phone)</td>
             </tr>
+            <tr>
+                <td class="label-cell">اسم ولي الامر</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.GuardianName) ? "-" : Model.GuardianName)</td>
+                <td class="label-cell">رقم ولي الامر</td>
+                <td class="value-cell">@(string.IsNullOrWhiteSpace(Model.GuardianPhone) ? "-" : Model.GuardianPhone)</td>
+            </tr>
+            <tr>
+                <td class="label-cell">البريد الالكتروني</td>
+                <td class="value-cell" colspan="3">@(string.IsNullOrWhiteSpace(Model.Email) ? "-" : Model.Email)</td>
+            </tr>
         </table>
     </div>
+
 
     <!-- الملاحظات -->
     @if (!string.IsNullOrWhiteSpace(Model.Notes))
     {
         <div class="pdf-section">
-            <div class="section-title">الملاحظات</div>
+            <div class="section-title">الملاحظات (مستوى الحفظ الحالي)</div>
             <div class="pledge-text">
                 <p>@Model.Notes</p>
             </div>

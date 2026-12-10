@@ -42,6 +42,31 @@ namespace RepositoryLayer.ReportRepo
         }
         #endregion
 
+        #region Get Attachments By Authority (External API)
+        public async Task<List<AttachmentDTO>> GetAttachmentsByAuthorityAsync(string authorityPattern)
+        {
+            IDbDataParameter[] parameters =
+            {
+                new SqlParameter("@AuthorityPattern", authorityPattern)
+            };
+            DataTable dt = await _helper.GetDataTableAsync("[dbo].[SP_Attachment_GetByAuthority]", parameters);
+            var list = new List<AttachmentDTO>();
+
+            foreach (DataRow dr in dt.Rows)
+            {
+                list.Add(new AttachmentDTO
+                {
+                    AttachmentID = Convert.ToInt32(dr["AttachmentID"]),
+                    FileNo = Convert.ToInt32(dr["FileNo"]),
+                    AttachmentName = dr["AttachmentName"] != DBNull.Value ? Convert.ToString(dr["AttachmentName"]) : null,
+                    Attachments = Convert.ToString(dr["Attachments"])
+                });
+            }
+
+            return list;
+        }
+        #endregion
+
         #region Add Attachment
         public async Task AddAttachmentAsync(AttachmentDTO attachment)
         {

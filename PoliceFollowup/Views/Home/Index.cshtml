@@ -1,5 +1,6 @@
 ﻿@{
     ViewBag.Title = "القائمة الرئيسية";
+    bool isManager = Session["RoleId"] != null && (Session["RoleId"].ToString() == "1" || Session["RoleId"].ToString() == "2");
 }
 <head>
     <meta charset="UTF-8">
@@ -7,9 +8,7 @@
     <link href="~/Content/CSS/MainStyle.css" rel="stylesheet" />
     <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
     <link href="~/Content/bootstrap-grid.min.css" rel="stylesheet" />
-    <link href="~/Content/CSS/NetworkStyle.css" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
 * {
@@ -69,187 +68,124 @@ body {
         z-index: 1;
     }
 
-/* Section header */
-.InternalSystems {
-    background: #dfdad0;
-    border-radius: 15px;
-    padding: 15px 25px;
-    margin-bottom: 15px;
+/* ===== Sections: each one has its own colour (--k) and hover tint (--kl) ===== */
+.home-sec {
+    --k: #81715e;
+    --kl: #f1ede7;
+    margin-bottom: 22px;
+}
+
+    .home-sec.sec-actions { --k: #5f6b45; --kl: #eef0e6; }
+    .home-sec.sec-reports { --k: #4f6475; --kl: #e8edf1; }
+    .home-sec.sec-pledges { --k: #8a6a3f; --kl: #f4ece0; }
+
+    .home-sec h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--k);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .home-sec h2 i {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            background: var(--k);
+        }
+
+.sec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+}
+
+.sec-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+}
+
+/* ===== Card ===== */
+.home-card {
+    background: #fff;
+    border: 1px solid #e7e2da;
+    border-radius: 14px;
+    padding: 14px;
     display: flex;
     align-items: center;
-    gap: 15px;
-    box-shadow: 0 3px 15px rgba(0,0,0,.08);
+    gap: 12px;
     position: relative;
-    overflow: hidden;
-    color: #81715e;
-    font-size: 20px;
-    font-weight: 700;
-}
-
-    .InternalSystems::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 5px;
-        background: linear-gradient(135deg,#81715e 0%, #ab9e8f 100%);
-    }
-
-    .InternalSystems img {
-        width: 50px;
-        height: 50px;
-        background: linear-gradient(135deg,#81715e 0%, #ab9e8f 100%);
-        padding: 12px;
-        border-radius: 12px;
-        margin: 0;
-    }
-
-/* ===== Card Design ===== */
-.CustomCard {
-    background: #fff;
-    border-radius: 15px;
-    padding: 20px;
-    position: relative;
-    box-shadow: 0 3px 15px rgba(0,0,0,.08);
-    transition: all .3s cubic-bezier(.4,0,.2,1);
-    cursor: pointer;
-    border: 1px solid transparent;
     height: 100%;
-    overflow: hidden;
-    animation: fadeInUp .5s ease-out both;
-}
-
-    .CustomCard::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: linear-gradient(90deg,#81715e 0%, #ab9e8f 100%);
-        transform: scaleX(0);
-        transition: transform .3s ease;
-        transform-origin: right;
-    }
-
-    .CustomCard:hover::before {
-        transform: scaleX(1);
-    }
-
-    .CustomCard:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 8px 25px rgba(129,113,94,.2);
-        border: 1px solid #81715e;
-        background-color: #fafafa;
-    }
-
-    /* Icon block look */
-    .CustomCard img {
-        width: 60px;
-        height: 60px;
-        background: linear-gradient(135deg,#f8f6f4 0%, #ebe8e4 100%);
-        border-radius: 15px;
-        padding: 12px;
-        transition: all .3s ease;
-        float: none !important;
-    }
-
-    .CustomCard:hover img {
-        background: linear-gradient(135deg,#ab9e8f 0%, #c1b7ac 100%);
-        transform: scale(1.1);
-    }
-
-.CustomText {
-    font-size: 18px;
-    font-weight: 700;
     color: #2c2c2c;
-    transition: color .3s ease;
-    margin: 0;
-}
-
-.CustomCard:hover .CustomText {
-    color: #81715e;
-}
-
-.card-text {
-    font-size: 14px;
-    color: #666;
-    line-height: 1.6;
-    margin-top: 10px;
-}
-
-.CustomCard:hover .card-text {
-    color: #81715e;
-}
-
-a.text-decoration-none {
     text-decoration: none !important;
+    transition: all .2s ease;
 }
 
-    a.text-decoration-none:hover {
+    .home-card *,
+    .home-card:hover *,
+    .home-card:focus {
         text-decoration: none !important;
     }
 
-.row {
-    margin-bottom: 15px;
-}
-
-    .row.p-2 {
-        padding-top: .5rem !important;
-        padding-bottom: .5rem !important;
+    .home-card:hover {
+        border-color: var(--k);
+        background: var(--kl);
+        color: #2c2c2c;
+        text-decoration: none;
+        transform: translateY(-2px);
     }
 
-    .row.pt-2.pb-2 {
-        padding-top: .5rem !important;
-        padding-bottom: .5rem !important;
+    .home-card .ic {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--k);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
     }
 
-/* ===== Key fix: use GRID inside card ===== */
-.CustomCard > div {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-auto-rows: min-content;
-    column-gap: 12px;
-    align-items: center;
-    direction: rtl;
-}
-
-    .CustomCard > div > img {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-        margin-bottom: 0;
+    .home-card svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
     }
 
-    .CustomCard > div > .CustomText {
-        grid-column: 2;
-        grid-row: 1;
-        margin: 0;
+    .home-card .t {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.4;
     }
 
-    .CustomCard > div > .card-text {
-        grid-column: 2;
-        grid-row: 2;
-        margin: 0;
-        line-height: 1.5;
+    .home-card .s {
+        display: block;
+        font-size: 12.5px;
+        color: #6b6258;
     }
-
-.CustomCard .text-col {
-    display: contents;
-}
 
 /* Count Badge */
 .count-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
     background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
     color: white;
-    padding: 4px 12px;
+    padding: 1px 9px;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
-    margin-right: 10px;
     box-shadow: 0 2px 6px rgba(220, 53, 69, 0.3);
-    display: inline-block;
-    min-width: 35px;
+    min-width: 28px;
     text-align: center;
     animation: pulse 2s infinite;
 }
@@ -257,99 +193,35 @@ a.text-decoration-none {
     .count-badge.zero {
         background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
         animation: none;
+        box-shadow: none;
     }
+
+.home-card.has-badge .t,
+.home-card.has-badge .s {
+    padding-left: 34px;
+}
 
 @@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 2px 6px rgba(220, 53, 69, 0.3);
-    }
-
-    50% {
-        transform: scale(1.05);
-        box-shadow: 0 3px 10px rgba(220, 53, 69, 0.5);
-    }
-}
-
-/* Animation */
-@@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.col-md-4:nth-child(1) .CustomCard {
-    animation-delay: .1s;
-}
-
-.col-md-4:nth-child(2) .CustomCard {
-    animation-delay: .2s;
-}
-
-.col-md-4:nth-child(3) .CustomCard {
-    animation-delay: .3s;
-}
-
-.col-md-6:nth-child(1) .CustomCard {
-    animation-delay: .1s;
-}
-
-.col-md-6:nth-child(2) .CustomCard {
-    animation-delay: .2s;
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
 }
 
 /* Responsive */
+@@media (max-width: 992px) {
+    .sec-pair {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
 @@media (max-width: 768px) {
     .hero-section {
         padding: 25px;
-
     }
 
-    .hero-section h1 {
-        font-size: 24px;
-    }
-
-    .InternalSystems {
-        font-size: 18px;
-        padding: 15px 20px;
-    }
-
-    /* Fix card layout on tablets */
-        .CustomCard > div {
-            grid-template-columns: auto 1fr;
-            column-gap: 10px;
-        } /* Fix card layout on tablets */
-
-        .CustomCard {
-   
-            margin-top:30px;
+        .hero-section h1 {
+            font-size: 24px;
         }
-
-    .CustomCard img {
-        width: 50px;
-        height: 50px;
-    }
-
-    .CustomText {
-        font-size: 16px;
-    }
-
-    .card-text {
-        font-size: 13px;
-    }
-
-    .count-badge {
-        display: block;
-        margin-top: 5px;
-        margin-right: 0;
-        width: fit-content;
-    }
 }
 
 @@media (max-width: 576px) {
@@ -363,83 +235,13 @@ a.text-decoration-none {
         border-radius: 15px;
     }
 
-    .hero-section h1 {
-        font-size: 20px;
-    }
+        .hero-section h1 {
+            font-size: 20px;
+        }
 
-    .hero-section p {
-        font-size: 14px;
-    }
-
-    /* Force vertical stack on mobile using flexbox */
-    .CustomCard {
-        padding: 15px;
-    }
-
-    .CustomCard > div {
-        display: flex !important;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 10px;
-    }
-
-    .CustomCard > div > img {
-        width: 55px;
-        height: 55px;
-        margin: 0 auto;
-        order: 1;
-    }
-
-    .CustomCard > div > .CustomText {
-        order: 2;
-        width: 100%;
-        text-align: center;
-        font-size: 16px;
-        line-height: 1.4;
-    }
-
-    .CustomCard > div > .card-text {
-        order: 3;
-        width: 100%;
-        text-align: center;
-        font-size: 13px;
-        margin-top: 5px;
-    }
-
-    .CustomCard .text-col {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: 100%;
-        order: 2;
-    }
-
-    .count-badge {
-        display: inline-block;
-        margin: 5px 0 0 0;
-    }
-
-    .InternalSystems {
-        font-size: 16px;
-        padding: 12px 15px;
-        gap: 10px;
-    }
-
-    .InternalSystems img {
-        width: 40px;
-        height: 40px;
-        padding: 8px;
-    }
-
-    /* Adjust column margins */
-    .row.p-2, .row.pt-2.pb-2 {
-        padding: 0.25rem !important;
-    }
-
-    .col-md-6, .col-md-4 {
-        padding: 0.5rem;
-    }
+        .hero-section p {
+            font-size: 14px;
+        }
 }
     </style>
 </head>
@@ -451,162 +253,82 @@ a.text-decoration-none {
         <p>إدارة شاملة لملفات المحكومين والخدمات المجتمعية</p>
     </div>
 
-    <!-- المحكومين Section -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row p-1">
-                <div class="col-md-6 mt-2">
-                    <a href="@Url.Action("ConvictFileList", "ConvictFile")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/arrest.png" />
-                                <div class="text-col">
-                                    <div class="CustomText"><strong>ملفات المحكومين</strong></div>
-                                    <div class="card-text">عرض و الاستعلام عن ملفات المحكومين</div>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <div class="col-md-6 mt-2">
-                    <a href="@Url.Action("OneWeekList", "ElectronicMonitoring")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/alert-folder.png" />
-                                <div class="CustomText">
-                                    <strong>المراقبة الالكترونية المنتهية خلال اسبوع</strong>
-                                    <span class="count-badge" id="weekCountBadge">0</span>
-                                </div>
-                                <div class="card-text">عرض و الاستعلام عن المراقبة الالكترونية المنتهية خلال اسبوع</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
+    <!-- الرئيسية -->
+    <section class="home-sec">
+        <h2><i></i>الرئيسية</h2>
+        <div class="sec-grid">
+            <a href="@Url.Action("ConvictFileList", "ConvictFile")" class="home-card">
+                <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><circle cx="8" cy="11" r="2" /><path d="M5 16a3 3 0 0 1 6 0" /><line x1="14" y1="10" x2="19" y2="10" /><line x1="14" y1="14" x2="19" y2="14" /></svg></span>
+                <span><span class="t">ملفات المحكومين</span><span class="s">عرض و الاستعلام عن ملفات المحكومين</span></span>
+            </a>
+            <a href="@Url.Action("OneWeekList", "ElectronicMonitoring")" class="home-card has-badge">
+                <span class="count-badge" id="weekCountBadge">0</span>
+                <span class="ic"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg></span>
+                <span><span class="t">المراقبة المنتهية خلال اسبوع</span><span class="s">المراقبة الالكترونية المنتهية خلال اسبوع</span></span>
+            </a>
+            <a href="@Url.Action("Index", "Dashboard")" class="home-card">
+                <span class="ic"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg></span>
+                <span><span class="t">لوحة الإحصائيات</span><span class="s">مؤشرات وإحصائيات ملفات المحكومين والإجراءات</span></span>
+            </a>
+            @if (isManager)
+            {
+                <a href="@Url.Action("Productivity", "Dashboard")" class="home-card">
+                    <span class="ic"><svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></svg></span>
+                    <span><span class="t">إنتاجية المستخدمين</span><span class="s">الإنشاء والتعديل والاعتماد لكل مستخدم</span></span>
+                </a>
+            }
         </div>
-    </div>
+    </section>
 
-    <!-- اجراءات المحكوم Section -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row pt-2 pb-2">
-                <div class="col-md-12">
-                    <div class="InternalSystems">
-                        <img src="~/Content/images/viewer.png" />
-                        <div>اجراءات المحكوم</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row p-2">
-                <div class="col-md-4 mt-2">
-                    <a href="@Url.Action("ReceiveCaseList", "ReceiveCase")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/writing.png" />
-                                <div class="CustomText"><strong>استمارة استقبال حالة</strong></div>
-                                <div class="card-text">عرض و الاستعلام عن استمارة استقبال حالة</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-md-4 mt-2">
-                    <a href="@Url.Action("ElectronicMonitoringList", "ElectronicMonitoring")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/monitor.png" />
-                                <div class="CustomText"><strong>تنفيذ المراقبة الالكترونية</strong></div>
-                                <div class="card-text">عرض و الاستعلام عن تنفيذ المراقبة الالكترونية</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-md-4 mt-2">
-                    <a href="@Url.Action("CommunityServiceList", "CommunityService")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/read.png" />
-                                <div class="CustomText"><strong>تنفيذ الخدمة المجتمعية</strong></div>
-                                <div class="card-text">عرض و الاستعلام عن تنفيذ الخدمة المجتمعية</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
+    <!-- اجراءات المحكوم -->
+    <section class="home-sec sec-actions">
+        <h2><i></i>اجراءات المحكوم</h2>
+        <div class="sec-grid">
+            <a href="@Url.Action("ReceiveCaseList", "ReceiveCase")" class="home-card">
+                <span class="ic"><svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><rect x="8" y="2" width="8" height="4" rx="1" /></svg></span>
+                <span><span class="t">استمارة استقبال حالة</span><span class="s">عرض و الاستعلام عن استمارة استقبال حالة</span></span>
+            </a>
+            <a href="@Url.Action("ElectronicMonitoringList", "ElectronicMonitoring")" class="home-card">
+                <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg></span>
+                <span><span class="t">تنفيذ المراقبة الالكترونية</span><span class="s">عرض و الاستعلام عن تنفيذ المراقبة الالكترونية</span></span>
+            </a>
+            <a href="@Url.Action("CommunityServiceList", "CommunityService")" class="home-card">
+                <span class="ic"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><polyline points="17 11 19 13 23 9" /></svg></span>
+                <span><span class="t">تنفيذ الخدمة المجتمعية</span><span class="s">عرض و الاستعلام عن تنفيذ الخدمة المجتمعية</span></span>
+            </a>
         </div>
-    </div>
+    </section>
 
-    <!-- التقارير Section -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row p-2">
-                <div class="col-md-6 mt-2">
-                    <a href="@Url.Action("VisitList", "Visit")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/checking.png" />
-                                <div class="CustomText"><strong>الزيارات التنفيذية</strong></div>
-                                <div class="card-text">عرض و الاستعلام عن الزيارات التنفيذية</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-md-6 mt-2">
-                    <a href="@Url.Action("FinalReportsList", "FinalReports")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/report.png" />
-                                <div class="CustomText"><strong>التقارير النهائية</strong></div>
-                                <div class="card-text">عرض و الاستعلام عن التقارير النهائية</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
+    <div class="sec-pair">
+        <!-- الزيارات والتقارير -->
+        <section class="home-sec sec-reports">
+            <h2><i></i>الزيارات والتقارير</h2>
+            <div class="sec-grid">
+                <a href="@Url.Action("VisitList", "Visit")" class="home-card">
+                    <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg></span>
+                    <span><span class="t">الزيارات التنفيذية</span><span class="s">عرض و الاستعلام عن الزيارات التنفيذية</span></span>
+                </a>
+                <a href="@Url.Action("FinalReportsList", "FinalReports")" class="home-card">
+                    <span class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></svg></span>
+                    <span><span class="t">التقارير النهائية</span><span class="s">عرض و الاستعلام عن التقارير النهائية</span></span>
+                </a>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- التعهدات Section -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="row pt-2 pb-2">
-                <div class="col-md-12">
-                    <div class="InternalSystems">
-                        <img src="~/Content/images/contract.png" />
-                        <div>التعهدات</div>
-                    </div>
-                </div>
+        <!-- التعهدات -->
+        <section class="home-sec sec-pledges">
+            <h2><i></i>التعهدات</h2>
+            <div class="sec-grid">
+                <a href="@Url.Action("PledgeHandcuffList", "PledgeHandcuff")" class="home-card">
+                    <span class="ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg></span>
+                    <span><span class="t">تعهد وتسليم القيد الالكتروني</span><span class="s">عرض و الاستعلام عن التعهد</span></span>
+                </a>
+                <a href="@Url.Action("CommunityPledgeList", "CommunityServicePledge")" class="home-card">
+                    <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" /></svg></span>
+                    <span><span class="t">تعهد تنفيذ خدمة مجتمعية</span><span class="s">عرض و الاستعلام عن التعهد</span></span>
+                </a>
             </div>
-
-            <div class="row p-2">
-                <div class="col-md-6 mt-2">
-                    <a href="@Url.Action("PledgeHandcuffList", "PledgeHandcuff")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/gps.png" />
-                                <div class="CustomText"><strong>تعهد وتسليم القيد الالكتروني</strong></div>
-                                <div class="card-text">عرض و الاستعلام عن تعهد وتسليم القيد الالكتروني</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-
-                <div class="col-md-6 mt-2">
-                    <a href="@Url.Action("CommunityPledgeList", "CommunityServicePledge")" class="text-decoration-none text-dark">
-                        <div class="CustomCard">
-                            <div>
-                                <img src="~/Content/images/student.png" />
-                                <div class="CustomText"><strong>تعهد تنفيذ خدمة مجتمعية</strong></div>
-                                <div class="card-text">عرض و الاستعلام عن تعهد تنفيذ خدمة مجتمعية</div>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            </div>
-        </div>
+        </section>
     </div>
 </div>
 @section scripts {
@@ -663,4 +385,4 @@ a.text-decoration-none {
             });
         });
     </script>
-}
+}

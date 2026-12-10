@@ -171,6 +171,15 @@
                 </div>
             </div>
 
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label class="control-label">الحكم</label>
+                        @Html.DropDownListFor(model => model.Judgment, new SelectList(ViewBag.VerdictMaster, "VerdictName", "VerdictName"), "يرجى الاختيار", new { @Id = "RcJudgment", @class = "form-control" })
+                    </div>
+                </div>
+            </div>
+
             <div class="Subtitle" style="margin-bottom: 20px; text-align: right;">توضيح المعلومات والبيانات</div>
             <div style="max-width: 700px; margin-right: 0; margin-left: auto;">
                 <table class="table table-bordered table-sm text-center" style="font-size: 18px;">

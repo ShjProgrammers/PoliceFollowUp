@@ -245,6 +245,8 @@
     <Compile Include="Controllers\FinalReportsController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\MasterController.cs" />
+    <Compile Include="Controllers\ExternalApiController.cs" />
+    <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\PledgeHandcuffController.cs" />
     <Compile Include="Controllers\ReceiveCaseController.cs" />
     <Compile Include="Controllers\UserController.cs" />
@@ -291,6 +293,11 @@
     <Content Include="Content\CSS\LeavesStyle.css" />
     <Content Include="Content\CSS\ListStyle.css" />
     <Content Include="Content\CSS\MainStyle.css" />
+    <Content Include="Content\dashboard.css" />
+    <Content Include="Content\fonts\changa\changa.css" />
+    <Content Include="Content\fonts\changa\changa-arabic.woff2" />
+    <Content Include="Content\fonts\changa\changa-latin-ext.woff2" />
+    <Content Include="Content\fonts\changa\changa-latin.woff2" />
     <Content Include="Content\CSS\Navbar.css" />
     <Content Include="Content\CSS\NetworkStyle.css" />
     <Content Include="Content\CSS\ServiceStyle.css" />
@@ -451,7 +458,6 @@
     <Content Include="Content\DataTables\images\sort_both.png" />
     <Content Include="Content\DataTables\images\sort_desc.png" />
     <Content Include="Content\DataTables\images\sort_desc_disabled.png" />
-    <Content Include="Content\DataTables\swf\flashExport.swf" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
@@ -468,6 +474,7 @@
     <Content Include="Scripts\collapseToggle.js" />
     <Content Include="Scripts\CommunityPledgePDF.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
+    <Content Include="Scripts\dashboard-charts.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
     <Content Include="Scripts\jquery-3.7.0.slim.js" />
     <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
@@ -588,6 +595,9 @@
     <Content Include="Views\CommunityServicePledge\_PdfFile.cshtml" />
     <Content Include="Views\PledgeHandcuff\_PdfFile.cshtml" />
     <Content Include="Views\ConvictFile\_PdfFile.cshtml" />
+    <Content Include="Views\ConvictFile\_EidLookup.cshtml" />
+    <Content Include="Views\Dashboard\Index.cshtml" />
+    <Content Include="Views\Dashboard\Productivity.cshtml" />
     <Content Include="Views\ReceiveCase\_PdfFile.cshtml" />
     <Content Include="Views\ElectronicMonitoring\_PdfFile.cshtml" />
     <Content Include="Views\CommunityService\_PdfFile.cshtml" />
@@ -597,6 +607,7 @@
     <Content Include="Views\User\Login.cshtml" />
     <Content Include="Views\Home\AccessDenied.cshtml" />
     <Content Include="Views\Master\PunishmentTypeList.cshtml" />
+    <Content Include="Views\Master\VerdictList.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

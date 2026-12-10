@@ -218,32 +218,19 @@
             <div class="Subtitle">بيانات المحكوم</div>
 
             <div class="row">
+                @Html.Partial("_EidLookup", Model)
                 <div class="col-md-4">
-                    <label class="control-label">الاسم</label>
+                    <label class="control-label">الاسم بالعربي</label>
                     @Html.TextBoxFor(model => model.Name, new { @class = "form-control is-invalid", @Required = "@Required" })
                     @Html.ValidationMessageFor(model => model.Name, "", new { @class = "text-danger" })
                 </div>
                 <div class="col-md-4">
-                    <label class="control-label">الاسم الوهمي</label>
-                    @Html.TextBoxFor(model => model.FakeName, new { @class = "form-control" })
-                </div>
-                <div class="col-md-4">
-                    <label class="control-label">الجنس</label>
-                    @Html.DropDownListFor(m => m.Gender, new SelectList(new[] {
-                        new { Value = "", Text = "يرجى الاختيار" },
-                        new { Value = "ذكر", Text = "ذكر" },
-                        new { Value = "أنثى", Text = "أنثى" }
-                    }, "Value", "Text"), new { @class = "form-control is-invalid", @Required = "@Required" })
-                    @Html.ValidationMessageFor(model => model.Gender, "", new { @class = "text-danger" })
+                    <label class="control-label">الاسم بالإنجليزي</label>
+                    @Html.TextBoxFor(model => model.NameEn, new { @class = "form-control", dir = "ltr" })
                 </div>
             </div>
 
             <div class="row">
-                <div class="col-md-4">
-                    <label class="control-label">الجنسية</label>
-                    @Html.DropDownListFor(model => model.Nationality, new SelectList(ViewBag.Nationality, "NationalityName", "NationalityName"), "يرجى الاختيار", new { @Id = "Nationality", @class = "form-control is-invalid", @Required = "@Required" })
-                    @Html.ValidationMessageFor(model => model.Nationality, "", new { @class = "text-danger" })
-                </div>
                 <div class="col-md-4">
                     <label class="control-label">تاريخ الميلاد</label>
                     @Html.TextBoxFor(model => model.BirthDate, "{0:yyyy-MM-dd}", new { @class = "form-control is-invalid", @Required = "@Required", type = "date", @id = "BirthDate" })
@@ -253,9 +240,40 @@
                     <label class="control-label">العمر</label>
                     @Html.TextBoxFor(model => model.Age, new { @class = "form-control", @readonly = "readonly", @id = "Age" })
                 </div>
+                <div class="col-md-4">
+                    <label class="control-label">الجنسية</label>
+                    @Html.TextBoxFor(model => model.Nationality, new { @Id = "Nationality", @class = "form-control is-invalid", @Required = "@Required" })
+                    @Html.ValidationMessageFor(model => model.Nationality, "", new { @class = "text-danger" })
+                </div>
             </div>
 
             <div class="row">
+                <div class="col-md-4">
+                    <label class="control-label">الرقم الموحد</label>
+                    @Html.TextBoxFor(model => model.UnifiedNo, new { @class = "form-control is-invalid", @Required = "@Required" })
+                    @Html.ValidationMessageFor(model => model.UnifiedNo, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-md-4">
+                    <label class="control-label">رقم الهاتف</label>
+                    @Html.TextBoxFor(model => model.Phone, new { @class = "form-control is-invalid", @Required = "@Required" })
+                    @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
+                </div>
+                <div class="col-md-4">
+                    <label class="control-label">الجنس</label>
+                    @Html.DropDownListFor(m => m.Gender, new SelectList(new[] {
+                        new { Value = "", Text = "يرجى الاختيار" },
+                        new { Value = "ذكر", Text = "ذكر" },
+                        new { Value = "أنثى", Text = "أنثى" }
+                    }, "Value", "Text"), new { @Id = "Gender", @class = "form-control is-invalid", @Required = "@Required" })
+                    @Html.ValidationMessageFor(model => model.Gender, "", new { @class = "text-danger" })
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="control-label">الاسم الوهمي</label>
+                    @Html.TextBoxFor(model => model.FakeName, new { @class = "form-control" })
+                </div>
                 <div class="col-md-4">
                     <label class="control-label">المستوى التعليمي</label>
                     @Html.DropDownListFor(model => model.EducationalLevel,
@@ -282,6 +300,9 @@
                         }, "Value", "Text"),
                         new { @class = "form-control" })
                 </div>
+            </div>
+
+            <div class="row">
                 <div class="col-md-4">
                     <label class="control-label">الحالة الاجتماعية</label>
                     @Html.DropDownListFor(model => model.MaritalStatus,
@@ -295,9 +316,6 @@
                         new { @class = "form-control is-invalid", @Required = "@Required" })
                     @Html.ValidationMessageFor(model => model.MaritalStatus, "", new { @class = "text-danger" })
                 </div>
-            </div>
-
-            <div class="row">
                 <div class="col-md-4">
                     <label class="control-label">المهنة</label>
                     @Html.DropDownListFor(model => model.Profession,
@@ -318,34 +336,38 @@
                     @Html.DropDownListFor(model => model.Residence, new SelectList(ViewBag.ResidenceMaster, "ResidenceName", "ResidenceName"), "يرجى الاختيار", new { @Id = "Residence", @class = "form-control is-invalid", @Required = "@Required" })
                     @Html.ValidationMessageFor(model => model.Residence, "", new { @class = "text-danger" })
                 </div>
-                <div class="col-md-4">
-                    <label class="control-label">الرقم الموحد</label>
-                    @Html.TextBoxFor(model => model.UnifiedNo, new { @class = "form-control is-invalid", @Required = "@Required" })
-                    @Html.ValidationMessageFor(model => model.UnifiedNo, "", new { @class = "text-danger" })
-                </div>
             </div>
 
             <div class="row">
                 <div class="col-md-4">
-                    <label class="control-label">رقم الهوية</label>
-                    @Html.TextBoxFor(model => model.EmiratesID, new { @class = "form-control" })
+                    <label class="control-label">اسم ولي الامر</label>
+                    @Html.TextBoxFor(model => model.GuardianName, new { @class = "form-control" })
+                    @Html.ValidationMessageFor(model => model.GuardianName, "", new { @class = "text-danger" })
                 </div>
                 <div class="col-md-4">
-                    <label class="control-label">رقم الهاتف</label>
-                    @Html.TextBoxFor(model => model.Phone, new { @class = "form-control is-invalid", @Required = "@Required" })
-                    @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
+                    <label class="control-label">رقم ولي الامر</label>
+                    @Html.TextBoxFor(model => model.GuardianPhone, new { @class = "form-control", type = "tel" })
+                    @Html.ValidationMessageFor(model => model.GuardianPhone, "", new { @class = "text-danger" })
                 </div>
                 <div class="col-md-4">
-                    <label class="control-label">المرفقات</label>
-                    <input type="file" name="Attachments" class="form-control" />
-                    @Html.ValidationMessageFor(model => model.Attachments, "", new { @class = "text-danger" })
+                    <label class="control-label">البريد الالكتروني</label>
+                    @Html.TextBoxFor(model => model.Email, new { @class = "form-control", type = "email" })
+                    @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-12">
-                    <label class="control-label">الملاحظات</label>
+                    <label class="control-label">الملاحظات (مستوى الحفظ الحالي)</label>
                     @Html.TextAreaFor(model => model.Notes, new { @class = "form-control", rows = 3 })
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="control-label">المرفقات</label>
+                    <input type="file" name="Attachments" class="form-control" />
+                    @Html.ValidationMessageFor(model => model.Attachments, "", new { @class = "text-danger" })
                 </div>
             </div>
 

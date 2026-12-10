@@ -443,6 +443,18 @@
                         </div>
                     </div>
 
+                    <!-- English Name -->
+                    <div class="detail-row">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="detail-field">
+                                    <span class="detail-label">@Html.DisplayNameFor(m => m.NameEn)</span>
+                                    <span class="detail-value" dir="ltr">@Html.DisplayFor(m => m.NameEn)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Row 2: Gender & Nationality -->
                     <div class="detail-row">
                         <div class="row">
@@ -583,6 +595,35 @@
                         </div>
                     </div>
 
+
+
+                    <!-- Guardian & Email -->
+                    <div class="detail-row">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="detail-field">
+                                    <span class="detail-label">@Html.DisplayNameFor(m => m.GuardianName)</span>
+                                    <span class="detail-value">@Html.DisplayFor(m => m.GuardianName)</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="detail-field">
+                                    <span class="detail-label">@Html.DisplayNameFor(m => m.GuardianPhone)</span>
+                                    <span class="detail-value">@Html.DisplayFor(m => m.GuardianPhone)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="detail-field">
+                                    <span class="detail-label">@Html.DisplayNameFor(m => m.Email)</span>
+                                    <span class="detail-value">@Html.DisplayFor(m => m.Email)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
 
                     <!-- Row 8: Notes (Full width) -->

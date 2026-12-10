@@ -69,6 +69,10 @@
                     <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">تاريخ الانتهاء:</td>
                     <td style="padding: 10px 8px; color: #333;">@(Model.EndDate?.ToString("yyyy/MM/dd") ?? "غير محدد")</td>
                 </tr>
+                <tr style="border-bottom: 1px solid #f0f0f0;">
+                    <td style="padding: 10px 8px; color: #81715e; font-weight: 600; background-color: #d8d0c80e;">الحكم:</td>
+                    <td colspan="3" style="padding: 10px 8px; color: #333;">@(string.IsNullOrWhiteSpace(Model.Judgment) ? "-" : Model.Judgment)</td>
+                </tr>
             </table>
         </div>
 

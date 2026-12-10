@@ -11477,7 +11477,7 @@ module.exports = ZStream;
             global.onmessage = function() {
                 postMessageIsAsynchronous = false;
             };
-            global.postMessage("", "*");
+            global.postMessage("", global.location.origin);
             global.onmessage = oldOnMessage;
             return postMessageIsAsynchronous;
         }
@@ -11504,7 +11504,7 @@ module.exports = ZStream;
         }
 
         registerImmediate = function(handle) {
-            global.postMessage(messagePrefix + handle, "*");
+            global.postMessage(messagePrefix + handle, global.location.origin);
         };
     }
 

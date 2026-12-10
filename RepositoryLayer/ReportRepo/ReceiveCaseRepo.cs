@@ -74,6 +74,7 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@ApprovedBy", receiveCase.ApprovedBy ??(object) DBNull.Value),
                 new SqlParameter("@ApproveDate", receiveCase.ApproveDate ??(object) DBNull.Value),
                 new SqlParameter("@ApproveNotes", receiveCase.ApproveNotes ??(object) DBNull.Value),
+                new SqlParameter("@Judgment", receiveCase.Judgment ?? (object)DBNull.Value),
             };
 
             await _helper.ExecuteNonQueryAsync("[dbo].[SP_ReceiveCase_Add]", parameters);
@@ -119,7 +120,8 @@ namespace RepositoryLayer.ReportRepo
                     Status = dr["Status"] != DBNull.Value ? dr["Status"].ToString() : null,
                     ApprovedBy = dr["ApprovedBy"] != DBNull.Value ? dr["ApprovedBy"].ToString() : null,
                     ApproveNotes = dr["ApproveNotes"] != DBNull.Value ? dr["ApproveNotes"].ToString() : null,
-                    ApproveDate = dr["ApproveDate"] != DBNull.Value ? Convert.ToDateTime(dr["ApproveDate"]) : (DateTime?)null
+                    ApproveDate = dr["ApproveDate"] != DBNull.Value ? Convert.ToDateTime(dr["ApproveDate"]) : (DateTime?)null,
+                    Judgment = dt.Columns.Contains("Judgment") && dr["Judgment"] != DBNull.Value ? dr["Judgment"].ToString() : null
                 
             };
             }
@@ -156,7 +158,8 @@ namespace RepositoryLayer.ReportRepo
                 new SqlParameter("@Status", receiveCase.Status ?? (object)DBNull.Value),
                 new SqlParameter("@ApprovedBy", receiveCase.ApprovedBy ?? (object)DBNull.Value),
                 new SqlParameter("@ApproveDate", receiveCase.ApproveDate ?? (object)DBNull.Value),
-                new SqlParameter("@ApproveNotes", receiveCase.ApproveNotes ?? (object)DBNull.Value)
+                new SqlParameter("@ApproveNotes", receiveCase.ApproveNotes ?? (object)DBNull.Value),
+                new SqlParameter("@Judgment", receiveCase.Judgment ?? (object)DBNull.Value)
 
             };
 

@@ -69,6 +69,7 @@
     <Compile Include="MasterRepo\OfficerRepo.cs" />
     <Compile Include="MasterRepo\PlacesRepo.cs" />
     <Compile Include="MasterRepo\PunishmentTypeRepo.cs" />
+    <Compile Include="MasterRepo\VerdictRepo.cs" />
     <Compile Include="MasterRepo\ResidenceRepo.cs" />
     <Compile Include="MasterRepo\SupervisorRepo.cs" />
     <Compile Include="MasterRepo\VisitsRepo.cs" />
@@ -77,6 +78,10 @@
     <Compile Include="ReportRepo\CommunityServicePledgeRepo.cs" />
     <Compile Include="ReportRepo\CommunityServiceRepo.cs" />
     <Compile Include="ReportRepo\ConvictFileRepo.cs" />
+    <Compile Include="ReportRepo\PersonInquiryRepo.cs" />
+    <Compile Include="ReportRepo\ApiCallLogRepo.cs" />
+    <Compile Include="ReportRepo\DashboardRepo.cs" />
+    <Compile Include="Services\MoiService.cs" />
     <Compile Include="ReportRepo\ElectronicMonitoringRepo.cs" />
     <Compile Include="ReportRepo\FinalReportsRepo.cs" />
     <Compile Include="ReportRepo\PledgeHandcuffRepo.cs" />

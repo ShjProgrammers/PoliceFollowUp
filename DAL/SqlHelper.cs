@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data.SqlClient;
 using System.Data;
 using System.Linq;
@@ -10,10 +11,11 @@ namespace DAL
 {
     public class SqlHelper
     {
+        // connection string "PoliceFollowup" from Web.config (the server's own Web.config on deployment)
+        private readonly string _connectionString =
+            ConfigurationManager.ConnectionStrings["PoliceFollowup"]?.ConnectionString
+            ?? throw new ConfigurationErrorsException("Connection string 'PoliceFollowup' is missing from Web.config.");
 
-        
-        private readonly string _connectionString = @"Data Source=.;Initial Catalog=PoliceFollowup;Integrated Security=True";
-       
         public async Task<DataTable> GetDataTableAsync(string storedProcedureName)
         {
             using (SqlConnection cnn = new SqlConnection(_connectionString))

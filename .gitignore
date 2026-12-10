@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# SonarQube scanner work folder
+.sonarqube/
+
+# Local secrets loaded by Web.config
+PoliceFollowup/Secrets.config

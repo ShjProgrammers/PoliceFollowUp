@@ -1,5 +1,6 @@
 ﻿using RepositoryLayer.MasterRepo;
 using RepositoryLayer.ReportRepo;
+using RepositoryLayer.Services;
 using SecurityReports.Helper;
 using SecurityReports.Utilities;
 using SharedLayer.Models;
@@ -49,7 +50,97 @@ namespace PoliceFollowup.Controllers
         readonly ResidenceRepo MasterR = new ResidenceRepo();
         readonly FinalStatusRepo MasterFS = new FinalStatusRepo();
         readonly PunishmentTypeRepo MasterPT = new PunishmentTypeRepo();
+        readonly VerdictRepo MasterVd = new VerdictRepo();
+        readonly MoiService MoiSvc = new MoiService();
+        readonly PersonInquiryRepo InquiryRepo = new PersonInquiryRepo();
 
+        #endregion
+
+        // اسم ولي الأمر ورقمه إجباريان لمن هم دون 18 سنة
+        private void RequireGuardianIfMinor(ConvictFileDTO cf)
+        {
+            if (!cf.BirthDate.HasValue) return;
+            var dob = cf.BirthDate.Value.Date;
+            var age = DateTime.Today.Year - dob.Year;
+            if (dob > DateTime.Today.AddYears(-age)) age--;
+            if (age >= 18) return;
+
+            if (string.IsNullOrWhiteSpace(cf.GuardianName))
+                ModelState.AddModelError("GuardianName", "اسم ولي الامر إجباري لمن هم دون 18 سنة");
+            if (string.IsNullOrWhiteSpace(cf.GuardianPhone))
+                ModelState.AddModelError("GuardianPhone", "رقم ولي الامر إجباري لمن هم دون 18 سنة");
+        }
+
+        #region Convict File : MOI lookup by Emirates ID (تعبئة بيانات المحكوم تلقائياً)
+        // Fetches the person from the MOI Emirates ID service and returns JSON to fill the convict form.
+        // Every successful lookup is written to PersonInquiry (audit trail).
+        [HttpGet]
+        [RoleAuthorize("1", "2", "3", "5")]
+        public async Task<JsonResult> LookupPersonByEid(string emirateId)
+        {
+            var digits = Regex.Replace(emirateId ?? string.Empty, @"\D", "");
+
+            if (string.IsNullOrEmpty(digits))
+                return Json(new { ok = false, error = "الرجاء إدخال رقم الهوية" }, JsonRequestBehavior.AllowGet);
+
+            if (digits.Length != 15)
+                return Json(new { ok = false, error = "رقم الهوية يجب أن يكون 15 رقم" }, JsonRequestBehavior.AllowGet);
+
+            try
+            {
+                var person = await MoiSvc.GetEmiratesIdDataAsync(digits);
+
+                if (person == null || string.IsNullOrWhiteSpace(person.NameAr))
+                    return Json(new { ok = false, error = "لم يتم العثور على بيانات لهذا الرقم" }, JsonRequestBehavior.AllowGet);
+
+                var mobiles = person.GetAvailableMobiles()?.ToList() ?? new List<string>();
+
+                try
+                {
+                    await InquiryRepo.AddPersonInquiryAsync(new PersonInquiryDTO
+                    {
+                        EmirateId = person.EmirateId,
+                        UnifiedId = person.UnifiedId,
+                        NameAr = person.NameAr,
+                        NameEn = person.NameEn,
+                        MobileNo = string.Join(", ", mobiles),
+                        CountryCode = person.CountryCode,
+                        DateOfBirth = person.DateOfBirth,
+                        IsInsideCountry = person.IsInsideCountry,
+                        EmiratesExpiryDate = person.EmiratesExpiryDate,
+                        RetrievedByUsername = Session["UserName"]?.ToString(),
+                        RetrievedByFullName = Session["EmployeeName"]?.ToString(),
+                        RetrievedByDepartment = Session["Department"]?.ToString(),
+                        RetrievedFromIp = Request?.UserHostAddress
+                    });
+                }
+                catch (Exception auditEx)
+                {
+                    // a failed audit write must not block filling the form
+                    Log.Error($"Failed to audit MOI lookup EID={digits}", auditEx);
+                }
+
+                Log.Info($"LookupPersonByEid EID={digits} by: {Session["EmployeeName"]}");
+
+                return Json(new
+                {
+                    ok = true,
+                    eid = person.EmirateId,
+                    unifiedNumber = person.UnifiedId,
+                    name = person.NameAr,
+                    nameEn = person.NameEn,
+                    phone = mobiles.FirstOrDefault(),
+                    dateOfBirth = person.DateOfBirth?.ToString("yyyy-MM-dd"),
+                    gender = person.Gender,
+                    nationality = person.NationalityAr
+                }, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error in LookupPersonByEid EID={digits}", ex);
+                return Json(new { ok = false, error = "تعذر الاسترجاع من نظام الهوية" }, JsonRequestBehavior.AllowGet);
+            }
+        }
         #endregion
 
         #region Convict File : View All reports
@@ -78,6 +169,7 @@ namespace PoliceFollowup.Controllers
         {
             ViewBag.Nationality = await MasterN.GetListNationalityAsync();
             ViewBag.ResidenceMaster = await MasterR.GetListResidenceAsync();
+            ViewBag.VerdictMaster = await MasterVd.GetListVerdictAsync();
 
             var model = new ConvictFileDTO
             {
@@ -96,6 +188,8 @@ namespace PoliceFollowup.Controllers
         public async Task<ActionResult> AddConvictFile(ConvictFileDTO CF, IEnumerable<HttpPostedFileBase> Attachments)
         {
             ViewBag.Nationality = await MasterN.GetListNationalityAsync();
+            ViewBag.ResidenceMaster = await MasterR.GetListResidenceAsync();
+            ViewBag.VerdictMaster = await MasterVd.GetListVerdictAsync();
 
             try
             {
@@ -133,6 +227,7 @@ namespace PoliceFollowup.Controllers
                     }
 
                 }
+                RequireGuardianIfMinor(CF);
                 if (ModelState.IsValid)
                 {
 
@@ -184,6 +279,7 @@ namespace PoliceFollowup.Controllers
             ViewBag.DecisionMaster = await MasterD.GetListDecisionAsync();
             ViewBag.DeviceNoMaster = await MasterDN.GetListDeviceNoAsync();
             ViewBag.JudgmentSourceMaster = await MasterJS.GetListJudgmentSourceAsync();
+            ViewBag.VerdictMaster = await MasterVd.GetListVerdictAsync();
             ViewBag.JudgmentTypeMaster = await MasterJT.GetListJudgmentTypeAsync();
             ViewBag.MonitoringAreaMaster = await MasterM.GetListMonitoringAreaAsync();
             ViewBag.OfficerMaster = await MasterO.GetListOfficerAsync();
@@ -343,6 +439,7 @@ namespace PoliceFollowup.Controllers
         {
             ViewBag.NationalityMaster = await MasterN.GetListNationalityAsync();
             ViewBag.ResidenceMaster = await MasterR.GetListResidenceAsync();
+            ViewBag.VerdictMaster = await MasterVd.GetListVerdictAsync();
 
             var ConvictFile = await CFRepo.GetConvictFileByIdAsync(id);
             if (ConvictFile == null)
@@ -360,6 +457,7 @@ namespace PoliceFollowup.Controllers
         {
             ViewBag.NationalityMaster = await MasterN.GetListNationalityAsync();
             ViewBag.ResidenceMaster = await MasterR.GetListResidenceAsync();
+            ViewBag.VerdictMaster = await MasterVd.GetListVerdictAsync();
 
             model.EditedBy = Session["EmployeeName"].ToString();
             model.EditDate = DateTime.Now;
@@ -391,6 +489,8 @@ namespace PoliceFollowup.Controllers
                 // keep the old file if no new upload
                 model.Attachments = existingReport.Attachments;
             }
+
+            RequireGuardianIfMinor(model);
 
             if (!ModelState.IsValid)
             {

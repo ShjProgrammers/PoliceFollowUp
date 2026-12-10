@@ -24,6 +24,7 @@ namespace PoliceFollowup.Controllers
         readonly DecisionRepo MasterD = new DecisionRepo();
         readonly AuthorityRepo MasterAth = new AuthorityRepo();
         readonly JudgmentSourceRepo MasterJS = new JudgmentSourceRepo();
+        readonly VerdictRepo MasterVd = new VerdictRepo();
                 readonly ConvictFileRepo CFRepo = new ConvictFileRepo();
 
         #endregion
@@ -79,6 +80,7 @@ namespace PoliceFollowup.Controllers
             ViewBag.DecisionMaster = await MasterD.GetListDecisionAsync();
             ViewBag.AuthorityMaster = await MasterAth.GetListAuthorityAsync();
             ViewBag.JudgmentSourceMaster = await MasterJS.GetListJudgmentSourceAsync();
+            ViewBag.VerdictMaster = await MasterVd.GetListVerdictAsync();
 
             var ReceiveCase = await RCRepo.GetReceiveCaseByIdAsync(id);
             if (ReceiveCase == null)
@@ -97,6 +99,7 @@ namespace PoliceFollowup.Controllers
             ViewBag.DecisionMaster = await MasterD.GetListDecisionAsync();
             ViewBag.AuthorityMaster = await MasterAth.GetListAuthorityAsync();
             ViewBag.JudgmentSourceMaster = await MasterJS.GetListJudgmentSourceAsync();
+            ViewBag.VerdictMaster = await MasterVd.GetListVerdictAsync();
 
             model.EditedBy = Session["EmployeeName"].ToString();
             model.EditDate = DateTime.Now;

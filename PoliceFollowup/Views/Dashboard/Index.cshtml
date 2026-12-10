@@ -1,0 +1,117 @@
+﻿@{
+    ViewBag.Title = "لوحة الإحصائيات";
+}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="~/Content/dashboard.css" rel="stylesheet" />
+</head>
+
+<div class="dash">
+    <div class="dash-hero">
+        <div>
+            <h1>لوحة الإحصائيات</h1>
+            <p>مؤشرات ملفات المحكومين والمراقبة الإلكترونية والخدمة المجتمعية</p>
+        </div>
+        <div style="text-align:left">
+            <div class="stamp" id="stamp">جاري التحميل…</div>
+            <button type="button" onclick="loadStats()">تحديث</button>
+        </div>
+    </div>
+
+    <div class="err" id="err"></div>
+
+    <div class="kpis">
+        <a class="kpi" href="@Url.Action("ConvictFileList", "ConvictFile")"><div class="lbl">ملفات المحكومين</div><div class="num" id="k_convictFiles">—</div><div class="sub">إجمالي الملفات</div></a>
+        <a class="kpi" href="@Url.Action("ElectronicMonitoringList", "ElectronicMonitoring")"><div class="lbl">مراقبة إلكترونية قائمة</div><div class="num" id="k_emActive">—</div><div class="sub" id="k_emTotal">—</div></a>
+        <a class="kpi" href="@Url.Action("CommunityServiceList", "CommunityService")"><div class="lbl">خدمة مجتمعية قائمة</div><div class="num" id="k_csActive">—</div><div class="sub" id="k_csTotal">—</div></a>
+        <a class="kpi" id="t_ending" href="@Url.Action("OneWeekList", "ElectronicMonitoring")"><div class="lbl">مراقبة تنتهي خلال أسبوع</div><div class="num" id="k_emEndingWeek">—</div><div class="sub" id="k_endingFlag">—</div></a>
+        <a class="kpi" href="@Url.Action("ReceiveCaseList", "ReceiveCase")"><div class="lbl">استمارات الاستقبال</div><div class="num" id="k_rcTotal">—</div><div class="sub" id="k_rcSub">—</div></a>
+        <a class="kpi" href="@Url.Action("FinalReportsList", "FinalReports")"><div class="lbl">التقارير النهائية</div><div class="num" id="k_frTotal">—</div><div class="sub" id="k_frSub">—</div></a>
+        <div class="kpi"><div class="lbl">متوسط عمر المحكومين</div><div class="num" id="k_avgAge">—</div><div class="sub">سنة</div></div>
+        <div class="kpi"><div class="lbl">محكومون دون 18 سنة</div><div class="num" id="k_minors">—</div><div class="sub" id="k_minorsPct">—</div></div>
+        <div class="kpi"><div class="lbl">متوسط مدة المراقبة</div><div class="num" id="k_emAvgDays">—</div><div class="sub">يوم</div></div>
+        <div class="kpi"><div class="lbl">متوسط مدة الخدمة المجتمعية</div><div class="num" id="k_csAvgDays">—</div><div class="sub">يوم</div></div>
+    </div>
+
+    <h2 class="sec">المحكومون</h2>
+    <div class="grid3">
+        <div class="card-c" id="c_ageGroup"><div class="hd"><h3>الفئات العمرية</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_gender"><div class="hd"><h3>حسب الجنس</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_nationality"><div class="hd"><h3>حسب الجنسية</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_residence"><div class="hd"><h3>حسب مقر السكن</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_profession"><div class="hd"><h3>حسب المهنة</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_marital"><div class="hd"><h3>حسب الحالة الاجتماعية</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+    </div>
+
+    <h2 class="sec">الأحكام والتهم</h2>
+    <div class="grid3">
+        <div class="card-c" id="c_blame"><div class="hd"><h3>التهم الأكثر تكراراً</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_emSource"><div class="hd"><h3>مصدر الحكم (المراقبة الإلكترونية)</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_emJudgmentType"><div class="hd"><h3>المراقبة الإلكترونية حسب نوع الحكم</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+    </div>
+
+    <h2 class="sec">التنفيذ</h2>
+    <div class="grid3">
+        <div class="card-c span2" id="c_years"><div class="hd"><h3>الحالات حسب السنة</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_csPlaces"><div class="hd"><h3>جهات تنفيذ الخدمة المجتمعية</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_emArea"><div class="hd"><h3>نطاق المراقبة الإلكترونية</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_rcType"><div class="hd"><h3>استمارات الاستقبال حسب نوع الحالة</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+        <div class="card-c" id="c_frFinalStatus"><div class="hd"><h3>التقارير النهائية حسب الحالة النهائية</h3><button class="tbtn" type="button">جدول</button></div><div class="viz"></div></div>
+    </div>
+    <div class="note">«أخرى» تجمع الفئات الأصغر · «غير محدد» قيم لم تُدخل في البيانات المرحّلة.</div>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script src="~/Scripts/dashboard-charts.js"></script>
+<script>
+
+    function setNum(id, v) { var el = document.getElementById(id); if (el) el.textContent = fmt(v); }
+
+    function loadStats() {
+        document.getElementById('stamp').textContent = 'جاري التحميل…';
+        fetch('@Url.Action("GetStatsJson", "Dashboard")', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                var err = document.getElementById('err');
+                if (!d.ok) { err.textContent = d.error || 'تعذر تحميل الإحصائيات'; err.style.display = 'block'; return; }
+                err.style.display = 'none';
+                var k = d.kpis;
+                ['convictFiles', 'emActive', 'csActive', 'emEndingWeek', 'rcTotal', 'frTotal', 'avgAge', 'minors', 'emAvgDays', 'csAvgDays'].forEach(function (n) { setNum('k_' + n, k[n]); });
+                document.getElementById('k_minorsPct').textContent = k.convictFiles ? Math.round(k.minors * 100 / k.convictFiles) + '% من الملفات' : '—';
+                document.getElementById('k_emTotal').textContent = 'من ' + fmt(k.emTotal) + ' سجل';
+                document.getElementById('k_csTotal').textContent = 'من ' + fmt(k.csTotal) + ' سجل';
+                document.getElementById('t_ending').classList.toggle('warn', k.emEndingWeek > 0);
+                document.getElementById('k_endingFlag').textContent = k.emEndingWeek > 0 ? 'تتطلب متابعة' : 'لا توجد حالات';
+                document.getElementById('k_rcSub').textContent = fmt(k.rcPending) + ' بانتظار الاعتماد';
+                document.getElementById('k_frSub').textContent = fmt(k.frApproved) + ' معتمد · ' + fmt(k.frPending) + ' بانتظار الاعتماد';
+
+                columns('c_ageGroup', d.ageGroup, 'الفئة العمرية', true);
+                donut('c_gender', d.gender, 'الجنس', 'محكوم', 'pie');
+                hbars('c_residence', d.residence, 'مقر السكن');
+                columns('c_nationality', d.nationality, 'الجنسية', true);
+                donut('c_profession', d.profession, 'المهنة', 'محكوم');
+                donut('c_marital', d.marital, 'الحالة الاجتماعية', 'محكوم', 'pie');
+                hbars('c_blame', d.blame, 'التهمة');
+                hbars('c_emSource', d.emSource, 'مصدر الحكم');
+                lines('c_years', [
+                    { name: 'المراقبة الإلكترونية', color: '#1a75b0', items: d.emByYear },
+                    { name: 'الخدمة المجتمعية', color: '#c98a12', items: d.csByYear }]);
+                hbars('c_csPlaces', d.csPlaces, 'جهة التنفيذ');
+                donut('c_emJudgmentType', d.emJudgmentType, 'نوع الحكم', 'حالة');
+                donut('c_emArea', d.emArea, 'نطاق المراقبة', 'حالة', 'pie');
+                donut('c_rcType', d.rcType, 'نوع الحالة', 'استمارة');
+                donut('c_frFinalStatus', d.frFinalStatus, 'الحالة النهائية', 'تقرير', 'pie');
+                document.getElementById('stamp').textContent = 'آخر تحديث: ' + d.generatedAt;
+            })
+            .catch(function () {
+                var err = document.getElementById('err');
+                err.textContent = 'تعذر الاتصال بالخادم'; err.style.display = 'block';
+                document.getElementById('stamp').textContent = '';
+            });
+    }
+    loadStats();
+</script>

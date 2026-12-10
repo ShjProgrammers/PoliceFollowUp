@@ -33,6 +33,7 @@ namespace PoliceFollowup.Controllers
         readonly ResidenceRepo RRepo = new ResidenceRepo();
         readonly FinalStatusRepo FSRepo = new FinalStatusRepo();
         readonly PunishmentTypeRepo PTRepo = new PunishmentTypeRepo();
+        readonly VerdictRepo VdRepo = new VerdictRepo();
 
 
         #endregion
@@ -767,6 +768,43 @@ namespace PoliceFollowup.Controllers
         {
             await PTRepo.DeletePunishmentTypeAsync(id);
             return RedirectToAction("PunishmentTypeList");
+        }
+        #endregion
+        #endregion
+
+        #region Master :  Verdict
+
+        #region Verdict : List
+        public ActionResult VerdictList()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetListOfVerdictJson()
+        {
+            var verdict = await VdRepo.GetListVerdictAsync();
+            return Json(verdict, JsonRequestBehavior.AllowGet);
+        }
+        #endregion
+
+        #region Verdict : Add
+        [HttpPost]
+        public async Task<ActionResult> AddVerdict(VerdictDTO N)
+        {
+            if (ModelState.IsValid)
+            {
+                await VdRepo.AddVerdictAsync(N);
+            }
+            return RedirectToAction("VerdictList");
+        }
+        #endregion
+
+        #region Verdict : Delete
+        public async Task<ActionResult> DeleteVerdict(int id)
+        {
+            await VdRepo.DeleteVerdictAsync(id);
+            return RedirectToAction("VerdictList");
         }
         #endregion
         #endregion

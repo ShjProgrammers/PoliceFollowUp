@@ -62,6 +62,9 @@ namespace SharedLayer.Models
         [Display(Name = "الهدف العام من تطبيق الخدمة المجتمعية")]
         public string Info7 { get; set; }
 
+        [Display(Name = "الحكم")]
+        public string Judgment { get; set; }
+
         [Display(Name = "تم الانشاء بواسطة")]
         public string CreatedBy { get; set; }
 

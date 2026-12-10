@@ -14,9 +14,12 @@ namespace SharedLayer.Models
         public int ReportID { get; set; }
 
 
-        [Display(Name = "الاسم")]
+        [Display(Name = "الاسم بالعربي")]
         [Required(ErrorMessage = "هذا الحقل إجباري")]
         public string Name { get; set; }
+
+        [Display(Name = "الاسم بالإنجليزي")]
+        public string NameEn { get; set; }
 
         [Display(Name = "الاسم الوهمي")]
         public string FakeName { get; set; }
@@ -68,7 +71,20 @@ namespace SharedLayer.Models
         [Required(ErrorMessage = "هذا الحقل إجباري")]
         public string Phone { get; set; }
 
-        [Display(Name = "الملاحظات")]
+        [Display(Name = "الحكم")]
+        public string Judgment { get; set; }
+
+        [Display(Name = "اسم ولي الامر")]
+        public string GuardianName { get; set; }
+
+        [Display(Name = "رقم ولي الامر")]
+        public string GuardianPhone { get; set; }
+
+        [Display(Name = "البريد الالكتروني")]
+        [EmailAddress(ErrorMessage = "صيغة البريد الالكتروني غير صحيحة")]
+        public string Email { get; set; }
+
+        [Display(Name = "الملاحظات (مستوى الحفظ الحالي)")]
         public string Notes { get; set; }
 
         [Display(Name = "المرفقات")]
